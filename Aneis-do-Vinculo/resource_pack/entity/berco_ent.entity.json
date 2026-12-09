@@ -1,0 +1,18 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "aneis:berco_ent",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/berco_ent"
+      },
+      "geometry": {
+        "default": "geometry.aneis_berco"
+      },
+      "render_controllers": ["controller.render.default"]
+    }
+  }
+}

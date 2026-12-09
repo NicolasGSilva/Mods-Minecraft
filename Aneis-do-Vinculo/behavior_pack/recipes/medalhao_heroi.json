@@ -1,0 +1,19 @@
+{
+  "format_version": "1.20.41",
+  "minecraft:recipe_shaped": {
+    "description": { "identifier": "aneis:recipe_medalhao_heroi" },
+    "tags": ["crafting_table"],
+    "pattern": [
+      " I ",
+      "GDG",
+      " G "
+    ],
+    "key": {
+      "I": { "item": "minecraft:iron_ingot" },
+      "G": { "item": "minecraft:gold_ingot" },
+      "D": { "item": "minecraft:diamond" }
+    },
+    "unlock": [{ "item": "minecraft:diamond" }],
+    "result": { "item": "aneis:medalhao_heroi", "count": 1 }
+  }
+}

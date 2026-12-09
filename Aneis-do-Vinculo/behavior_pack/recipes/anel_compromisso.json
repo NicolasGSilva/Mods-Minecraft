@@ -1,0 +1,26 @@
+{
+  "format_version": "1.20.41",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "aneis:recipe_anel_compromisso"
+    },
+    "tags": ["crafting_table"],
+    "pattern": [
+      "DPD",
+      "P P",
+      "DPD"
+    ],
+    "key": {
+      "P": { "item": "minecraft:poppy" },
+      "D": { "item": "minecraft:dandelion" }
+    },
+    "unlock": [
+      { "item": "minecraft:poppy" },
+      { "item": "minecraft:dandelion" }
+    ],
+    "result": {
+      "item": "aneis:anel_compromisso",
+      "count": 1
+    }
+  }
+}

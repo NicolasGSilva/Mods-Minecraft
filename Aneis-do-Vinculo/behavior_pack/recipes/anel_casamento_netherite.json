@@ -1,0 +1,25 @@
+{
+  "format_version": "1.20.41",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "aneis:recipe_anel_casamento_netherite"
+    },
+    "tags": ["crafting_table"],
+    "pattern": [
+      "GNG",
+      "N N",
+      "GNG"
+    ],
+    "key": {
+      "N": { "item": "minecraft:netherite_ingot" },
+      "G": { "item": "minecraft:gold_ingot" }
+    },
+    "unlock": [
+      { "item": "minecraft:netherite_ingot" }
+    ],
+    "result": {
+      "item": "aneis:anel_casamento_netherite",
+      "count": 1
+    }
+  }
+}

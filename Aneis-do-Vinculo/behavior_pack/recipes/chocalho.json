@@ -1,0 +1,14 @@
+{
+  "format_version": "1.20.41",
+  "minecraft:recipe_shapeless": {
+    "description": { "identifier": "aneis:recipe_chocalho" },
+    "tags": ["crafting_table"],
+    "ingredients": [
+      { "item": "minecraft:stick" },
+      { "tag": "minecraft:planks" },
+      { "item": "minecraft:gold_nugget" }
+    ],
+    "unlock": [{ "item": "minecraft:stick" }],
+    "result": { "item": "aneis:chocalho", "count": 1 }
+  }
+}

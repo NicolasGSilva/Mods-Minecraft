@@ -1,0 +1,35 @@
+pack.name=Rings of Bond v2.0 (Resource Pack)
+pack.description=Textures, models, and translations for the Rings of Bond Add-On.
+
+item.aneis:anel_compromisso=Commitment Ring
+item.aneis:anel_namoro_ouro=Dating Ring (Gold)
+item.aneis:anel_namoro_ferro=Dating Ring (Iron)
+item.aneis:anel_casamento_diamante=Wedding Ring (Diamond)
+item.aneis:anel_casamento_netherite=Wedding Ring (Netherite)
+item.aneis:anel_eterno=Ring of Eternal Commitment
+item.aneis:carta_separacao=Separation Letter
+item.aneis:vinculo_casal=Couple Bond
+item.aneis:totem_terreno=Couple Land Totem
+item.aneis:buque_flores=Flower Bouquet
+item.aneis:cama_casal=Couple Bed
+item.aneis:cama_filho=Child's Bed
+item.aneis:torta_casal=Couple Berry Pie
+item.aneis:bombom_cacau=Cocoa Truffle
+item.aneis:jantar_romantico=Romantic Dinner
+item.aneis:berco_familia=Family Cradle
+item.aneis:carta_amor=Love Letter
+item.aneis:fogos_coracao=Heart Fireworks
+item.aneis:chocalho=Wooden Rattle
+item.aneis:ursinho_pelucia=Teddy Bear
+item.aneis:carrinho_madeira=Wooden Toy Car
+item.aneis:violao_madeira=Acoustic Guitar
+item.aneis:diario_aventuras=Adventure Journal
+item.aneis:medalhao_heroi=Hero Medallion
+item.aneis:bolo_aniversario=Anniversary Cake
+item.aneis:pedra_lar=Hearthstone
+
+entity.aneis:bau_casal_18.name=Couple Inventory (18 Slots)
+entity.aneis:bau_casal_27.name=Couple Inventory (27 Slots)
+entity.aneis:totem_terreno_ent.name=Couple Land Totem
+entity.aneis:berco_ent.name=Family Cradle
+entity.aneis:filho_casal.name=Couple's Child

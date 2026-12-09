@@ -1,0 +1,19 @@
+{
+  "format_version": "1.21.10",
+  "minecraft:item": {
+    "description": {
+      "identifier": "aneis:buque_flores",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "aneis_buque_flores",
+      "minecraft:display_name": {
+        "value": "item.aneis:buque_flores"
+      },
+      "minecraft:max_stack_size": 16,
+      "minecraft:rarity": "uncommon"
+    }
+  }
+}

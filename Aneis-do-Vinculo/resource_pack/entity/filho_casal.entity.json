@@ -1,0 +1,33 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "aneis:filho_casal",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "v0": "textures/entity/filho_0",
+        "v1": "textures/entity/filho_1",
+        "v2": "textures/entity/filho_2",
+        "v3": "textures/entity/filho_3"
+      },
+      "geometry": {
+        "default": "geometry.humanoid.custom"
+      },
+      "animations": {
+        "look_at_target": "animation.common.look_at_target",
+        "move": "animation.humanoid.move",
+        "bob": "animation.humanoid.bob"
+      },
+      "scripts": {
+        "animate": [
+          "look_at_target",
+          "move",
+          "bob"
+        ]
+      },
+      "render_controllers": ["controller.render.aneis_filho_casal"]
+    }
+  }
+}

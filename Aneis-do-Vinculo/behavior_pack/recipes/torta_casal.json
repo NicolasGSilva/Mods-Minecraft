@@ -1,0 +1,22 @@
+{
+  "format_version": "1.20.41",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "aneis:recipe_torta_casal"
+    },
+    "tags": ["crafting_table"],
+    "ingredients": [
+      { "item": "minecraft:wheat" },
+      { "item": "minecraft:sugar" },
+      { "item": "minecraft:egg" },
+      { "item": "minecraft:sweet_berries" }
+    ],
+    "unlock": [
+      { "item": "minecraft:sweet_berries" }
+    ],
+    "result": {
+      "item": "aneis:torta_casal",
+      "count": 2
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "format_version": "1.20.41",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "aneis:recipe_anel_namoro_ouro"
+    },
+    "tags": ["crafting_table"],
+    "pattern": [
+      "GGG",
+      "G G",
+      "GGG"
+    ],
+    "key": {
+      "G": { "item": "minecraft:gold_ingot" }
+    },
+    "unlock": [
+      { "item": "minecraft:gold_ingot" }
+    ],
+    "result": {
+      "item": "aneis:anel_namoro_ouro",
+      "count": 1
+    }
+  }
+}

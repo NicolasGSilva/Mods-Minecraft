@@ -1,0 +1,21 @@
+{
+  "format_version": "1.20.41",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "aneis:recipe_fogos_coracao"
+    },
+    "tags": ["crafting_table"],
+    "ingredients": [
+      { "item": "minecraft:paper" },
+      { "item": "minecraft:gunpowder" },
+      { "item": "minecraft:poppy" }
+    ],
+    "unlock": [
+      { "item": "minecraft:gunpowder" }
+    ],
+    "result": {
+      "item": "aneis:fogos_coracao",
+      "count": 4
+    }
+  }
+}

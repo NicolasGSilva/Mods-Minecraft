@@ -1,0 +1,22 @@
+{
+  "format_version": "1.20.41",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "aneis:recipe_bombom_cacau"
+    },
+    "tags": ["crafting_table"],
+    "ingredients": [
+      { "item": "minecraft:cocoa_beans" },
+      { "item": "minecraft:cocoa_beans" },
+      { "item": "minecraft:sugar" },
+      { "item": "minecraft:wheat" }
+    ],
+    "unlock": [
+      { "item": "minecraft:cocoa_beans" }
+    ],
+    "result": {
+      "item": "aneis:bombom_cacau",
+      "count": 2
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "format_version": "1.20.41",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "aneis:recipe_berco_familia"
+    },
+    "tags": ["crafting_table"],
+    "pattern": [
+      "WAG",
+      "PDP",
+      "P P"
+    ],
+    "key": {
+      "P": { "tag": "minecraft:planks" },
+      "W": { "tag": "minecraft:wool" },
+      "A": { "item": "minecraft:golden_apple" },
+      "G": { "tag": "minecraft:wool" },
+      "D": { "item": "minecraft:diamond" }
+    },
+    "unlock": [
+      { "item": "minecraft:golden_apple" },
+      { "item": "minecraft:diamond" }
+    ],
+    "result": {
+      "item": "aneis:berco_familia",
+      "count": 1
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "format_version": "1.20.41",
+  "minecraft:recipe_shapeless": {
+    "description": { "identifier": "aneis:recipe_pedra_lar" },
+    "tags": ["crafting_table"],
+    "ingredients": [
+      { "item": "minecraft:ender_pearl" },
+      { "item": "minecraft:diamond" },
+      { "item": "minecraft:poppy" }
+    ],
+    "unlock": [{ "item": "minecraft:ender_pearl" }],
+    "result": { "item": "aneis:pedra_lar", "count": 1 }
+  }
+}

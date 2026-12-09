@@ -1,0 +1,35 @@
+pack.name=Anéis do Vínculo v2.0 (Resource Pack)
+pack.description=Texturas, modelos e traduções do Add-On Anéis do Vínculo.
+
+item.aneis:anel_compromisso=Anel de Compromisso
+item.aneis:anel_namoro_ouro=Anel de Namoro (Ouro)
+item.aneis:anel_namoro_ferro=Anel de Namoro (Ferro)
+item.aneis:anel_casamento_diamante=Anel de Casamento (Diamante)
+item.aneis:anel_casamento_netherite=Anel de Casamento (Netherite)
+item.aneis:anel_eterno=Anel do Eterno Compromisso
+item.aneis:carta_separacao=Carta de Separação
+item.aneis:vinculo_casal=Vínculo do Casal
+item.aneis:totem_terreno=Totem de Terreno do Casal
+item.aneis:buque_flores=Buquê de Flores
+item.aneis:cama_casal=Cama de Casal
+item.aneis:cama_filho=Cama do Filho
+item.aneis:torta_casal=Torta de Frutas do Casal
+item.aneis:bombom_cacau=Bombom de Cacau
+item.aneis:jantar_romantico=Jantar Romântico
+item.aneis:berco_familia=Berço da Família
+item.aneis:carta_amor=Carta de Amor
+item.aneis:fogos_coracao=Fogos de Coração
+item.aneis:chocalho=Chocalho de Madeira
+item.aneis:ursinho_pelucia=Ursinho de Pelúcia
+item.aneis:carrinho_madeira=Carrinho de Madeira
+item.aneis:violao_madeira=Violão Acústico
+item.aneis:diario_aventuras=Diário de Aventuras
+item.aneis:medalhao_heroi=Medalhão do Herói
+item.aneis:bolo_aniversario=Bolo de Aniversário
+item.aneis:pedra_lar=Pedra do Lar
+
+entity.aneis:bau_casal_18.name=Inventário do Casal (18 Slots)
+entity.aneis:bau_casal_27.name=Inventário do Casal (27 Slots)
+entity.aneis:totem_terreno_ent.name=Totem de Terreno do Casal
+entity.aneis:berco_ent.name=Berço da Família
+entity.aneis:filho_casal.name=Filho do Casal

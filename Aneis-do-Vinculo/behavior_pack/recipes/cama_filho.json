@@ -1,0 +1,21 @@
+{
+  "format_version": "1.20.41",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "aneis:recipe_cama_filho"
+    },
+    "tags": ["crafting_table"],
+    "ingredients": [
+      { "item": "minecraft:bed" },
+      { "tag": "minecraft:planks" },
+      { "tag": "minecraft:wool" }
+    ],
+    "unlock": [
+      { "item": "minecraft:bed" }
+    ],
+    "result": {
+      "item": "aneis:cama_filho",
+      "count": 1
+    }
+  }
+}

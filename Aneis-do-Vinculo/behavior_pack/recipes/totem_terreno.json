@@ -1,0 +1,27 @@
+{
+  "format_version": "1.20.41",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "aneis:recipe_totem_terreno"
+    },
+    "tags": ["crafting_table"],
+    "pattern": [
+      "OGO",
+      "GDG",
+      "OGO"
+    ],
+    "key": {
+      "O": { "item": "minecraft:obsidian" },
+      "G": { "item": "minecraft:gold_ingot" },
+      "D": { "item": "minecraft:diamond" }
+    },
+    "unlock": [
+      { "item": "minecraft:diamond" },
+      { "item": "minecraft:obsidian" }
+    ],
+    "result": {
+      "item": "aneis:totem_terreno",
+      "count": 1
+    }
+  }
+}

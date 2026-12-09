@@ -1,0 +1,22 @@
+{
+  "format_version": "1.20.41",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "aneis:recipe_cama_casal"
+    },
+    "tags": ["crafting_table"],
+    "ingredients": [
+      { "item": "minecraft:bed" },
+      { "item": "minecraft:bed" },
+      { "item": "minecraft:gold_ingot" },
+      { "item": "minecraft:poppy" }
+    ],
+    "unlock": [
+      { "item": "minecraft:bed" }
+    ],
+    "result": {
+      "item": "aneis:cama_casal",
+      "count": 1
+    }
+  }
+}

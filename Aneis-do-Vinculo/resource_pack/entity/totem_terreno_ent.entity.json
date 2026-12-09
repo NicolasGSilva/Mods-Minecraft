@@ -1,0 +1,18 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "aneis:totem_terreno_ent",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/totem_terreno"
+      },
+      "geometry": {
+        "default": "geometry.aneis_totem_terreno"
+      },
+      "render_controllers": ["controller.render.default"]
+    }
+  }
+}

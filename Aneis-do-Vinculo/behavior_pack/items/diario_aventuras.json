@@ -1,0 +1,15 @@
+{
+  "format_version": "1.21.10",
+  "minecraft:item": {
+    "description": {
+      "identifier": "aneis:diario_aventuras",
+      "menu_category": { "category": "items" }
+    },
+    "components": {
+      "minecraft:icon": "aneis_diario_aventuras",
+      "minecraft:display_name": { "value": "item.aneis:diario_aventuras" },
+      "minecraft:max_stack_size": 16,
+      "minecraft:rarity": "rare"
+    }
+  }
+}

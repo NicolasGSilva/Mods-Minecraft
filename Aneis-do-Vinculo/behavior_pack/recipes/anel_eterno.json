@@ -1,0 +1,26 @@
+{
+  "format_version": "1.20.41",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "aneis:recipe_anel_eterno"
+    },
+    "tags": ["crafting_table"],
+    "pattern": [
+      "SDS",
+      "N N",
+      "SDS"
+    ],
+    "key": {
+      "S": { "item": "minecraft:nether_star" },
+      "D": { "item": "minecraft:diamond" },
+      "N": { "item": "minecraft:netherite_ingot" }
+    },
+    "unlock": [
+      { "item": "minecraft:nether_star" }
+    ],
+    "result": {
+      "item": "aneis:anel_eterno",
+      "count": 1
+    }
+  }
+}

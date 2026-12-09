@@ -1,0 +1,25 @@
+{
+  "format_version": "1.20.41",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "aneis:recipe_buque_flores"
+    },
+    "tags": ["crafting_table"],
+    "ingredients": [
+      { "item": "minecraft:poppy" },
+      { "item": "minecraft:poppy" },
+      { "item": "minecraft:dandelion" },
+      { "item": "minecraft:dandelion" },
+      { "item": "minecraft:paper" },
+      { "item": "minecraft:string" }
+    ],
+    "unlock": [
+      { "item": "minecraft:poppy" },
+      { "item": "minecraft:paper" }
+    ],
+    "result": {
+      "item": "aneis:buque_flores",
+      "count": 1
+    }
+  }
+}

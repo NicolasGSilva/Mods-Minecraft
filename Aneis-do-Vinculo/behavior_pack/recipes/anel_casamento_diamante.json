@@ -1,0 +1,25 @@
+{
+  "format_version": "1.20.41",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "aneis:recipe_anel_casamento_diamante"
+    },
+    "tags": ["crafting_table"],
+    "pattern": [
+      "GDG",
+      "D D",
+      "GDG"
+    ],
+    "key": {
+      "D": { "item": "minecraft:diamond" },
+      "G": { "item": "minecraft:gold_ingot" }
+    },
+    "unlock": [
+      { "item": "minecraft:diamond" }
+    ],
+    "result": {
+      "item": "aneis:anel_casamento_diamante",
+      "count": 1
+    }
+  }
+}
