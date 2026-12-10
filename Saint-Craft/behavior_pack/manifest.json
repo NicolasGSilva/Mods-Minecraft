@@ -1,0 +1,60 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "pack.name",
+    "description": "pack.description",
+    "uuid": "7a1e8f20-4c91-4d3b-9a12-100000000001",
+    "version": [
+      0,
+      1,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      21,
+      10
+    ]
+  },
+  "modules": [
+    {
+      "description": "Saint Craft v0.1.0 - Armaduras, Caixas de Pandora, NPCs e Dados",
+      "type": "data",
+      "uuid": "7a1e8f20-4c91-4d3b-9a12-100000000002",
+      "version": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "description": "Saint Craft v0.1.0 - Script API (Cosmo, 12 Casas, Golpes, Duelos)",
+      "type": "script",
+      "language": "javascript",
+      "uuid": "7a1e8f20-4c91-4d3b-9a12-100000000003",
+      "version": [
+        0,
+        1,
+        0
+      ],
+      "entry": "scripts/main.js"
+    }
+  ],
+  "dependencies": [
+    {
+      "uuid": "7a1e8f20-4c91-4d3b-9a12-200000000001",
+      "version": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "module_name": "@minecraft/server",
+      "version": "1.14.0"
+    },
+    {
+      "module_name": "@minecraft/server-ui",
+      "version": "1.3.0"
+    }
+  ]
+}

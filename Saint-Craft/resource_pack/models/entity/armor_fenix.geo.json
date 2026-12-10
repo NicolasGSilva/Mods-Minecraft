@@ -1,0 +1,534 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.saintcraft.fenix_helmet",
+        "texture_width": 64,
+        "texture_height": 64,
+        "visible_bounds_width": 4,
+        "visible_bounds_height": 4,
+        "visible_bounds_offset": [
+          0,
+          1.5,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "head",
+          "pivot": [
+            0,
+            24,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -4.5,
+                24,
+                -4.5
+              ],
+              "size": [
+                9,
+                9,
+                9
+              ],
+              "uv": [
+                0,
+                0
+              ],
+              "inflate": 0.15
+            },
+            {
+              "origin": [
+                -4.8,
+                30.2,
+                -5.0
+              ],
+              "size": [
+                9.6,
+                2.2,
+                1.2
+              ],
+              "uv": [
+                36,
+                0
+              ]
+            },
+            {
+              "origin": [
+                -1.0,
+                30.8,
+                -5.4
+              ],
+              "size": [
+                2.0,
+                2.2,
+                1.0
+              ],
+              "uv": [
+                56,
+                0
+              ]
+            },
+            {
+              "origin": [
+                -4.2,
+                32.0,
+                -5.0
+              ],
+              "size": [
+                1.4,
+                5.2,
+                1.6
+              ],
+              "uv": [
+                56,
+                4
+              ]
+            },
+            {
+              "origin": [
+                2.8,
+                32.0,
+                -5.0
+              ],
+              "size": [
+                1.4,
+                5.2,
+                1.6
+              ],
+              "uv": [
+                56,
+                4
+              ]
+            },
+            {
+              "origin": [
+                -1.2,
+                32.5,
+                -5.3
+              ],
+              "size": [
+                2.4,
+                4.2,
+                1.8
+              ],
+              "uv": [
+                48,
+                4
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.saintcraft.fenix_chestplate",
+        "texture_width": 64,
+        "texture_height": 64,
+        "visible_bounds_width": 4,
+        "visible_bounds_height": 4,
+        "visible_bounds_offset": [
+          0,
+          1.5,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "body",
+          "pivot": [
+            0,
+            24,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -4.5,
+                12.0,
+                -2.6
+              ],
+              "size": [
+                9.0,
+                12.0,
+                5.2
+              ],
+              "uv": [
+                16,
+                16
+              ],
+              "inflate": 0.2
+            },
+            {
+              "origin": [
+                -3.5,
+                17.5,
+                -3.3
+              ],
+              "size": [
+                7.0,
+                5.0,
+                1.0
+              ],
+              "uv": [
+                16,
+                32
+              ]
+            }
+          ]
+        },
+        {
+          "name": "rightArm",
+          "pivot": [
+            -5,
+            22,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -8.5,
+                12.0,
+                -2.5
+              ],
+              "size": [
+                5.0,
+                12.0,
+                5.0
+              ],
+              "uv": [
+                40,
+                16
+              ],
+              "inflate": 0.15
+            },
+            {
+              "origin": [
+                -9.6,
+                20.5,
+                -3.2
+              ],
+              "size": [
+                6.0,
+                4.2,
+                6.4
+              ],
+              "uv": [
+                0,
+                32
+              ]
+            },
+            {
+              "origin": [
+                -11.5,
+                22.0,
+                -2.0
+              ],
+              "size": [
+                3.0,
+                3.0,
+                4.0
+              ],
+              "uv": [
+                0,
+                44
+              ]
+            }
+          ]
+        },
+        {
+          "name": "leftArm",
+          "pivot": [
+            5,
+            22,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                3.5,
+                12.0,
+                -2.5
+              ],
+              "size": [
+                5.0,
+                12.0,
+                5.0
+              ],
+              "uv": [
+                40,
+                16
+              ],
+              "inflate": 0.15,
+              "mirror": true
+            },
+            {
+              "origin": [
+                3.6,
+                20.5,
+                -3.2
+              ],
+              "size": [
+                6.0,
+                4.2,
+                6.4
+              ],
+              "uv": [
+                0,
+                32
+              ],
+              "mirror": true
+            },
+            {
+              "origin": [
+                8.5,
+                22.0,
+                -2.0
+              ],
+              "size": [
+                3.0,
+                3.0,
+                4.0
+              ],
+              "uv": [
+                0,
+                44
+              ],
+              "mirror": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.saintcraft.fenix_leggings",
+        "texture_width": 64,
+        "texture_height": 64,
+        "visible_bounds_width": 4,
+        "visible_bounds_height": 4,
+        "visible_bounds_offset": [
+          0,
+          1.5,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "waist",
+          "pivot": [
+            0,
+            12,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -4.6,
+                10.0,
+                -2.7
+              ],
+              "size": [
+                9.2,
+                3.2,
+                5.4
+              ],
+              "uv": [
+                16,
+                40
+              ]
+            },
+            {
+              "origin": [
+                -1.2,
+                10.2,
+                -3.2
+              ],
+              "size": [
+                2.4,
+                2.4,
+                1.0
+              ],
+              "uv": [
+                56,
+                0
+              ]
+            },
+            {
+              "origin": [
+                -7.5,
+                3.0,
+                1.5
+              ],
+              "size": [
+                2.2,
+                8.5,
+                1.0
+              ],
+              "uv": [
+                56,
+                32
+              ],
+              "rotation": [
+                12,
+                0,
+                15
+              ]
+            },
+            {
+              "origin": [
+                5.3,
+                3.0,
+                1.5
+              ],
+              "size": [
+                2.2,
+                8.5,
+                1.0
+              ],
+              "uv": [
+                56,
+                32
+              ],
+              "rotation": [
+                12,
+                0,
+                -15
+              ]
+            }
+          ]
+        },
+        {
+          "name": "rightLeg",
+          "pivot": [
+            -1.9,
+            12,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -4.2,
+                5.0,
+                -2.3
+              ],
+              "size": [
+                4.4,
+                7.2,
+                4.6
+              ],
+              "uv": [
+                0,
+                16
+              ],
+              "inflate": 0.1
+            }
+          ]
+        },
+        {
+          "name": "leftLeg",
+          "pivot": [
+            1.9,
+            12,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -0.2,
+                5.0,
+                -2.3
+              ],
+              "size": [
+                4.4,
+                7.2,
+                4.6
+              ],
+              "uv": [
+                0,
+                16
+              ],
+              "inflate": 0.1,
+              "mirror": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.saintcraft.fenix_boots",
+        "texture_width": 64,
+        "texture_height": 64,
+        "visible_bounds_width": 4,
+        "visible_bounds_height": 4,
+        "visible_bounds_offset": [
+          0,
+          1.5,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "rightLeg",
+          "pivot": [
+            -1.9,
+            12,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -4.3,
+                0.0,
+                -2.4
+              ],
+              "size": [
+                4.6,
+                5.8,
+                4.8
+              ],
+              "uv": [
+                0,
+                22
+              ],
+              "inflate": 0.15
+            }
+          ]
+        },
+        {
+          "name": "leftLeg",
+          "pivot": [
+            1.9,
+            12,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -0.3,
+                0.0,
+                -2.4
+              ],
+              "size": [
+                4.6,
+                5.8,
+                4.8
+              ],
+              "uv": [
+                0,
+                22
+              ],
+              "inflate": 0.15,
+              "mirror": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

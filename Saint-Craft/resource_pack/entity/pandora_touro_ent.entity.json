@@ -1,0 +1,20 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "saintcraft:pandora_touro_ent",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/pandora_touro"
+      },
+      "geometry": {
+        "default": "geometry.saintcraft.pandora_box"
+      },
+      "render_controllers": [
+        "controller.render.saintcraft_simple"
+      ]
+    }
+  }
+}

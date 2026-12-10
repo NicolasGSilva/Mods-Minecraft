@@ -1,0 +1,24 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "saintcraft:boss_touro",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/boss_touro"
+      },
+      "geometry": {
+        "default": "geometry.saintcraft.gold_saint"
+      },
+      "render_controllers": [
+        "controller.render.saintcraft_simple"
+      ],
+      "spawn_egg": {
+        "base_color": "#F5C638",
+        "overlay_color": "#8C5214"
+      }
+    }
+  }
+}

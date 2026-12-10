@@ -1,0 +1,417 @@
+{
+  "resource_pack_name": "saint_craft",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "sc_pegaso_helmet": {
+      "textures": "textures/items/sc_pegaso_helmet"
+    },
+    "sc_pegaso_chestplate": {
+      "textures": "textures/items/sc_pegaso_chestplate"
+    },
+    "sc_pegaso_leggings": {
+      "textures": "textures/items/sc_pegaso_leggings"
+    },
+    "sc_pegaso_boots": {
+      "textures": "textures/items/sc_pegaso_boots"
+    },
+    "sc_dragao_helmet": {
+      "textures": "textures/items/sc_dragao_helmet"
+    },
+    "sc_dragao_chestplate": {
+      "textures": "textures/items/sc_dragao_chestplate"
+    },
+    "sc_dragao_leggings": {
+      "textures": "textures/items/sc_dragao_leggings"
+    },
+    "sc_dragao_boots": {
+      "textures": "textures/items/sc_dragao_boots"
+    },
+    "sc_cisne_helmet": {
+      "textures": "textures/items/sc_cisne_helmet"
+    },
+    "sc_cisne_chestplate": {
+      "textures": "textures/items/sc_cisne_chestplate"
+    },
+    "sc_cisne_leggings": {
+      "textures": "textures/items/sc_cisne_leggings"
+    },
+    "sc_cisne_boots": {
+      "textures": "textures/items/sc_cisne_boots"
+    },
+    "sc_andromeda_helmet": {
+      "textures": "textures/items/sc_andromeda_helmet"
+    },
+    "sc_andromeda_chestplate": {
+      "textures": "textures/items/sc_andromeda_chestplate"
+    },
+    "sc_andromeda_leggings": {
+      "textures": "textures/items/sc_andromeda_leggings"
+    },
+    "sc_andromeda_boots": {
+      "textures": "textures/items/sc_andromeda_boots"
+    },
+    "sc_fenix_helmet": {
+      "textures": "textures/items/sc_fenix_helmet"
+    },
+    "sc_fenix_chestplate": {
+      "textures": "textures/items/sc_fenix_chestplate"
+    },
+    "sc_fenix_leggings": {
+      "textures": "textures/items/sc_fenix_leggings"
+    },
+    "sc_fenix_boots": {
+      "textures": "textures/items/sc_fenix_boots"
+    },
+    "sc_aries_helmet": {
+      "textures": "textures/items/sc_aries_helmet"
+    },
+    "sc_aries_chestplate": {
+      "textures": "textures/items/sc_aries_chestplate"
+    },
+    "sc_aries_leggings": {
+      "textures": "textures/items/sc_aries_leggings"
+    },
+    "sc_aries_boots": {
+      "textures": "textures/items/sc_aries_boots"
+    },
+    "sc_aries_divina_helmet": {
+      "textures": "textures/items/sc_aries_divina_helmet"
+    },
+    "sc_aries_divina_chestplate": {
+      "textures": "textures/items/sc_aries_divina_chestplate"
+    },
+    "sc_aries_divina_leggings": {
+      "textures": "textures/items/sc_aries_divina_leggings"
+    },
+    "sc_aries_divina_boots": {
+      "textures": "textures/items/sc_aries_divina_boots"
+    },
+    "sc_touro_helmet": {
+      "textures": "textures/items/sc_touro_helmet"
+    },
+    "sc_touro_chestplate": {
+      "textures": "textures/items/sc_touro_chestplate"
+    },
+    "sc_touro_leggings": {
+      "textures": "textures/items/sc_touro_leggings"
+    },
+    "sc_touro_boots": {
+      "textures": "textures/items/sc_touro_boots"
+    },
+    "sc_touro_divina_helmet": {
+      "textures": "textures/items/sc_touro_divina_helmet"
+    },
+    "sc_touro_divina_chestplate": {
+      "textures": "textures/items/sc_touro_divina_chestplate"
+    },
+    "sc_touro_divina_leggings": {
+      "textures": "textures/items/sc_touro_divina_leggings"
+    },
+    "sc_touro_divina_boots": {
+      "textures": "textures/items/sc_touro_divina_boots"
+    },
+    "sc_gemeos_helmet": {
+      "textures": "textures/items/sc_gemeos_helmet"
+    },
+    "sc_gemeos_chestplate": {
+      "textures": "textures/items/sc_gemeos_chestplate"
+    },
+    "sc_gemeos_leggings": {
+      "textures": "textures/items/sc_gemeos_leggings"
+    },
+    "sc_gemeos_boots": {
+      "textures": "textures/items/sc_gemeos_boots"
+    },
+    "sc_gemeos_divina_helmet": {
+      "textures": "textures/items/sc_gemeos_divina_helmet"
+    },
+    "sc_gemeos_divina_chestplate": {
+      "textures": "textures/items/sc_gemeos_divina_chestplate"
+    },
+    "sc_gemeos_divina_leggings": {
+      "textures": "textures/items/sc_gemeos_divina_leggings"
+    },
+    "sc_gemeos_divina_boots": {
+      "textures": "textures/items/sc_gemeos_divina_boots"
+    },
+    "sc_cancer_helmet": {
+      "textures": "textures/items/sc_cancer_helmet"
+    },
+    "sc_cancer_chestplate": {
+      "textures": "textures/items/sc_cancer_chestplate"
+    },
+    "sc_cancer_leggings": {
+      "textures": "textures/items/sc_cancer_leggings"
+    },
+    "sc_cancer_boots": {
+      "textures": "textures/items/sc_cancer_boots"
+    },
+    "sc_cancer_divina_helmet": {
+      "textures": "textures/items/sc_cancer_divina_helmet"
+    },
+    "sc_cancer_divina_chestplate": {
+      "textures": "textures/items/sc_cancer_divina_chestplate"
+    },
+    "sc_cancer_divina_leggings": {
+      "textures": "textures/items/sc_cancer_divina_leggings"
+    },
+    "sc_cancer_divina_boots": {
+      "textures": "textures/items/sc_cancer_divina_boots"
+    },
+    "sc_leao_helmet": {
+      "textures": "textures/items/sc_leao_helmet"
+    },
+    "sc_leao_chestplate": {
+      "textures": "textures/items/sc_leao_chestplate"
+    },
+    "sc_leao_leggings": {
+      "textures": "textures/items/sc_leao_leggings"
+    },
+    "sc_leao_boots": {
+      "textures": "textures/items/sc_leao_boots"
+    },
+    "sc_leao_divina_helmet": {
+      "textures": "textures/items/sc_leao_divina_helmet"
+    },
+    "sc_leao_divina_chestplate": {
+      "textures": "textures/items/sc_leao_divina_chestplate"
+    },
+    "sc_leao_divina_leggings": {
+      "textures": "textures/items/sc_leao_divina_leggings"
+    },
+    "sc_leao_divina_boots": {
+      "textures": "textures/items/sc_leao_divina_boots"
+    },
+    "sc_virgem_helmet": {
+      "textures": "textures/items/sc_virgem_helmet"
+    },
+    "sc_virgem_chestplate": {
+      "textures": "textures/items/sc_virgem_chestplate"
+    },
+    "sc_virgem_leggings": {
+      "textures": "textures/items/sc_virgem_leggings"
+    },
+    "sc_virgem_boots": {
+      "textures": "textures/items/sc_virgem_boots"
+    },
+    "sc_virgem_divina_helmet": {
+      "textures": "textures/items/sc_virgem_divina_helmet"
+    },
+    "sc_virgem_divina_chestplate": {
+      "textures": "textures/items/sc_virgem_divina_chestplate"
+    },
+    "sc_virgem_divina_leggings": {
+      "textures": "textures/items/sc_virgem_divina_leggings"
+    },
+    "sc_virgem_divina_boots": {
+      "textures": "textures/items/sc_virgem_divina_boots"
+    },
+    "sc_libra_helmet": {
+      "textures": "textures/items/sc_libra_helmet"
+    },
+    "sc_libra_chestplate": {
+      "textures": "textures/items/sc_libra_chestplate"
+    },
+    "sc_libra_leggings": {
+      "textures": "textures/items/sc_libra_leggings"
+    },
+    "sc_libra_boots": {
+      "textures": "textures/items/sc_libra_boots"
+    },
+    "sc_libra_divina_helmet": {
+      "textures": "textures/items/sc_libra_divina_helmet"
+    },
+    "sc_libra_divina_chestplate": {
+      "textures": "textures/items/sc_libra_divina_chestplate"
+    },
+    "sc_libra_divina_leggings": {
+      "textures": "textures/items/sc_libra_divina_leggings"
+    },
+    "sc_libra_divina_boots": {
+      "textures": "textures/items/sc_libra_divina_boots"
+    },
+    "sc_escorpiao_helmet": {
+      "textures": "textures/items/sc_escorpiao_helmet"
+    },
+    "sc_escorpiao_chestplate": {
+      "textures": "textures/items/sc_escorpiao_chestplate"
+    },
+    "sc_escorpiao_leggings": {
+      "textures": "textures/items/sc_escorpiao_leggings"
+    },
+    "sc_escorpiao_boots": {
+      "textures": "textures/items/sc_escorpiao_boots"
+    },
+    "sc_escorpiao_divina_helmet": {
+      "textures": "textures/items/sc_escorpiao_divina_helmet"
+    },
+    "sc_escorpiao_divina_chestplate": {
+      "textures": "textures/items/sc_escorpiao_divina_chestplate"
+    },
+    "sc_escorpiao_divina_leggings": {
+      "textures": "textures/items/sc_escorpiao_divina_leggings"
+    },
+    "sc_escorpiao_divina_boots": {
+      "textures": "textures/items/sc_escorpiao_divina_boots"
+    },
+    "sc_sagitario_helmet": {
+      "textures": "textures/items/sc_sagitario_helmet"
+    },
+    "sc_sagitario_chestplate": {
+      "textures": "textures/items/sc_sagitario_chestplate"
+    },
+    "sc_sagitario_leggings": {
+      "textures": "textures/items/sc_sagitario_leggings"
+    },
+    "sc_sagitario_boots": {
+      "textures": "textures/items/sc_sagitario_boots"
+    },
+    "sc_sagitario_divina_helmet": {
+      "textures": "textures/items/sc_sagitario_divina_helmet"
+    },
+    "sc_sagitario_divina_chestplate": {
+      "textures": "textures/items/sc_sagitario_divina_chestplate"
+    },
+    "sc_sagitario_divina_leggings": {
+      "textures": "textures/items/sc_sagitario_divina_leggings"
+    },
+    "sc_sagitario_divina_boots": {
+      "textures": "textures/items/sc_sagitario_divina_boots"
+    },
+    "sc_capricornio_helmet": {
+      "textures": "textures/items/sc_capricornio_helmet"
+    },
+    "sc_capricornio_chestplate": {
+      "textures": "textures/items/sc_capricornio_chestplate"
+    },
+    "sc_capricornio_leggings": {
+      "textures": "textures/items/sc_capricornio_leggings"
+    },
+    "sc_capricornio_boots": {
+      "textures": "textures/items/sc_capricornio_boots"
+    },
+    "sc_capricornio_divina_helmet": {
+      "textures": "textures/items/sc_capricornio_divina_helmet"
+    },
+    "sc_capricornio_divina_chestplate": {
+      "textures": "textures/items/sc_capricornio_divina_chestplate"
+    },
+    "sc_capricornio_divina_leggings": {
+      "textures": "textures/items/sc_capricornio_divina_leggings"
+    },
+    "sc_capricornio_divina_boots": {
+      "textures": "textures/items/sc_capricornio_divina_boots"
+    },
+    "sc_aquario_helmet": {
+      "textures": "textures/items/sc_aquario_helmet"
+    },
+    "sc_aquario_chestplate": {
+      "textures": "textures/items/sc_aquario_chestplate"
+    },
+    "sc_aquario_leggings": {
+      "textures": "textures/items/sc_aquario_leggings"
+    },
+    "sc_aquario_boots": {
+      "textures": "textures/items/sc_aquario_boots"
+    },
+    "sc_aquario_divina_helmet": {
+      "textures": "textures/items/sc_aquario_divina_helmet"
+    },
+    "sc_aquario_divina_chestplate": {
+      "textures": "textures/items/sc_aquario_divina_chestplate"
+    },
+    "sc_aquario_divina_leggings": {
+      "textures": "textures/items/sc_aquario_divina_leggings"
+    },
+    "sc_aquario_divina_boots": {
+      "textures": "textures/items/sc_aquario_divina_boots"
+    },
+    "sc_peixes_helmet": {
+      "textures": "textures/items/sc_peixes_helmet"
+    },
+    "sc_peixes_chestplate": {
+      "textures": "textures/items/sc_peixes_chestplate"
+    },
+    "sc_peixes_leggings": {
+      "textures": "textures/items/sc_peixes_leggings"
+    },
+    "sc_peixes_boots": {
+      "textures": "textures/items/sc_peixes_boots"
+    },
+    "sc_peixes_divina_helmet": {
+      "textures": "textures/items/sc_peixes_divina_helmet"
+    },
+    "sc_peixes_divina_chestplate": {
+      "textures": "textures/items/sc_peixes_divina_chestplate"
+    },
+    "sc_peixes_divina_leggings": {
+      "textures": "textures/items/sc_peixes_divina_leggings"
+    },
+    "sc_peixes_divina_boots": {
+      "textures": "textures/items/sc_peixes_divina_boots"
+    },
+    "sc_pandora_pegaso": {
+      "textures": "textures/items/sc_pandora_pegaso"
+    },
+    "sc_pandora_dragao": {
+      "textures": "textures/items/sc_pandora_dragao"
+    },
+    "sc_pandora_cisne": {
+      "textures": "textures/items/sc_pandora_cisne"
+    },
+    "sc_pandora_andromeda": {
+      "textures": "textures/items/sc_pandora_andromeda"
+    },
+    "sc_pandora_fenix": {
+      "textures": "textures/items/sc_pandora_fenix"
+    },
+    "sc_pandora_aries": {
+      "textures": "textures/items/sc_pandora_aries"
+    },
+    "sc_pandora_touro": {
+      "textures": "textures/items/sc_pandora_touro"
+    },
+    "sc_pandora_gemeos": {
+      "textures": "textures/items/sc_pandora_gemeos"
+    },
+    "sc_pandora_cancer": {
+      "textures": "textures/items/sc_pandora_cancer"
+    },
+    "sc_pandora_leao": {
+      "textures": "textures/items/sc_pandora_leao"
+    },
+    "sc_pandora_virgem": {
+      "textures": "textures/items/sc_pandora_virgem"
+    },
+    "sc_pandora_libra": {
+      "textures": "textures/items/sc_pandora_libra"
+    },
+    "sc_pandora_escorpiao": {
+      "textures": "textures/items/sc_pandora_escorpiao"
+    },
+    "sc_pandora_sagitario": {
+      "textures": "textures/items/sc_pandora_sagitario"
+    },
+    "sc_pandora_capricornio": {
+      "textures": "textures/items/sc_pandora_capricornio"
+    },
+    "sc_pandora_aquario": {
+      "textures": "textures/items/sc_pandora_aquario"
+    },
+    "sc_pandora_peixes": {
+      "textures": "textures/items/sc_pandora_peixes"
+    },
+    "sc_foco_cosmo": {
+      "textures": "textures/items/sc_foco_cosmo"
+    },
+    "sc_adaga_dourada": {
+      "textures": "textures/items/sc_adaga_dourada"
+    },
+    "sc_pulseira_flores": {
+      "textures": "textures/items/sc_pulseira_flores"
+    },
+    "sc_admin_cetro": {
+      "textures": "textures/items/sc_admin_cetro"
+    }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "format_version": "1.21.10",
+  "minecraft:item": {
+    "description": {
+      "identifier": "saintcraft:leao_divina_chestplate",
+      "menu_category": {
+        "category": "equipment",
+        "group": "itemGroup.name.chestplate"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "sc_leao_divina_chestplate"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "item.saintcraft:leao_divina_chestplate"
+      },
+      "minecraft:max_stack_size": 1,
+      "minecraft:wearable": {
+        "slot": "slot.armor.chest",
+        "protection": 10
+      },
+      "minecraft:durability": {
+        "max_durability": 3000
+      },
+      "minecraft:enchantable": {
+        "value": 20,
+        "slot": "armor_torso"
+      },
+      "minecraft:rarity": "epic",
+      "minecraft:glint": true
+    }
+  }
+}
