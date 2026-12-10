@@ -8,7 +8,11 @@
       }
     },
     "components": {
-      "minecraft:icon": "aneis_cama_casal",
+      "minecraft:icon": {
+        "textures": {
+          "default": "aneis_cama_casal"
+        }
+      },
       "minecraft:display_name": {
         "value": "item.aneis:cama_casal"
       },

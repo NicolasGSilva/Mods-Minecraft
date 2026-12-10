@@ -8,7 +8,11 @@
       }
     },
     "components": {
-      "minecraft:icon": "aneis_anel_casamento_diamante",
+      "minecraft:icon": {
+        "textures": {
+          "default": "aneis_anel_casamento_diamante"
+        }
+      },
       "minecraft:display_name": {
         "value": "item.aneis:anel_casamento_diamante"
       },

@@ -9,8 +9,14 @@
       }
     },
     "components": {
-      "minecraft:icon": "aneis_bolo_aniversario",
-      "minecraft:display_name": { "value": "item.aneis:bolo_aniversario" },
+      "minecraft:icon": {
+        "textures": {
+          "default": "aneis_bolo_aniversario"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "item.aneis:bolo_aniversario"
+      },
       "minecraft:max_stack_size": 16,
       "minecraft:glint": true,
       "minecraft:use_modifiers": {

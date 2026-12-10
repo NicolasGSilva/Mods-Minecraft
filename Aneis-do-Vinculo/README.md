@@ -1,8 +1,15 @@
-# Anéis do Vínculo — Add-On para Minecraft Bedrock (v2.0.0)
+# Anéis do Vínculo — Add-On para Minecraft Bedrock (v2.1.0)
 
 Add-On completo de **Relacionamento, Cooperação e Família** para **Minecraft Bedrock Edition 1.21+** usando Script API estável (`@minecraft/server 1.14.0` e `@minecraft/server-ui 1.3.0`), **sem necessidade de ativar Beta APIs**.
 
 > **Download pronto para jogar:** [`AneisDoVinculo.mcaddon`](./AneisDoVinculo.mcaddon)
+
+### Novidades da `v2.1.0`
+- **Correção Multiplayer / Outros Mods:** Removida dependência circular no Resource Pack (`RP → BP`) que fazia texturas e nomes ficarem invisíveis/bugados em alguns clientes, padronizado `minecraft:icon` para `1.21.10` e adicionados fallbacks `pt_PT` e `en_GB`.
+- **Modelos 3D por Fase do Filho:** Geometria 3D própria de **Bebê** (cabeça proporcionalmente maior e corpinho compacto estilo baby mob), geometria de **Criança** e **Jovem**, alternadas automaticamente.
+- **Skins Pixel-Art Texturizadas:** Todas as 4 skins do Filho foram refeitas com sombreamento multi-tom, olhos 2×2 com brilho, bochechas rosadas, camada 3D de cabelo/lacinho, gola, cinto dourado e botas.
+- **Bebê Restringido ao Berço:** Novo grupo de componentes `aneis:in_cradle` que trava o movimento enquanto o bebê está no Berço (não sai andando nem fica teleportando de volta!).
+- **Boneco de Testes (Exclusivo do Criativo):** Novo item `aneis:boneco_teste` (sem receita) que invoca um **Parceiro de Testes** para testar sozinho anéis, proximidade, carinho, buquê, fogo amigo, invocação, aprovação de filhos, separação e redenção!
 
 ---
 
@@ -92,11 +99,12 @@ Add-On completo de **Relacionamento, Cooperação e Família** para **Minecraft 
 
 ## Comandos de Teste
 
-### Painel Admin / Testes Rápidos
+### Painel Admin / Testes Rápidos e Boneco de Testes (Criativo)
 ```text
 /tag @s add aneis_admin
+/give @s aneis:boneco_teste
 ```
-*(Libera o botão **🛠 Painel Admin / Testes Rápidos** dentro do Menu do Casal para avançar `+25` dias, `+100` dias casados, `+30` dias de crescimento dos filhos e `+30 / -30` de Amor. Para remover: `/tag @s remove aneis_admin`)*
+*(O **Boneco de Testes** permite testar todas as mecânicas sozinho sem precisar de um 2º jogador! A tag `aneis_admin` libera o botão **🛠 Painel Admin / Testes Rápidos** dentro do Menu do Casal. Para remover: `/tag @s remove aneis_admin`)*
 
 ### Anéis e Itens Principais
 ```text

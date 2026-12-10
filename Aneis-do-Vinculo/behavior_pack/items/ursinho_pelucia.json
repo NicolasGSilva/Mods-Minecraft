@@ -3,11 +3,19 @@
   "minecraft:item": {
     "description": {
       "identifier": "aneis:ursinho_pelucia",
-      "menu_category": { "category": "items" }
+      "menu_category": {
+        "category": "items"
+      }
     },
     "components": {
-      "minecraft:icon": "aneis_ursinho_pelucia",
-      "minecraft:display_name": { "value": "item.aneis:ursinho_pelucia" },
+      "minecraft:icon": {
+        "textures": {
+          "default": "aneis_ursinho_pelucia"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "item.aneis:ursinho_pelucia"
+      },
       "minecraft:max_stack_size": 16,
       "minecraft:rarity": "uncommon"
     }

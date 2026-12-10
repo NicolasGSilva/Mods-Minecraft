@@ -8,7 +8,11 @@
       }
     },
     "components": {
-      "minecraft:icon": "aneis_anel_namoro_ferro",
+      "minecraft:icon": {
+        "textures": {
+          "default": "aneis_anel_namoro_ferro"
+        }
+      },
       "minecraft:display_name": {
         "value": "item.aneis:anel_namoro_ferro"
       },

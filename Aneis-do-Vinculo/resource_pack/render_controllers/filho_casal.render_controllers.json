@@ -3,6 +3,13 @@
   "render_controllers": {
     "controller.render.aneis_filho_casal": {
       "arrays": {
+        "geometries": {
+          "Array.geos": [
+            "Geometry.baby",
+            "Geometry.child",
+            "Geometry.youth"
+          ]
+        },
         "textures": {
           "Array.skins": [
             "Texture.v0",
@@ -12,7 +19,7 @@
           ]
         }
       },
-      "geometry": "Geometry.default",
+      "geometry": "Array.geos[query.mark_variant]",
       "materials": [{ "*": "Material.default" }],
       "textures": ["Array.skins[query.variant]"]
     }

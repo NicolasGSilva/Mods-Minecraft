@@ -518,8 +518,12 @@ async function configureNewborn(player, entity, child) {
   const rel = getRelationship(player.id);
   if (!rel || rel.coupleId !== child.coupleId) return;
 
-  const partner = world.getAllPlayers().find((p) => p.id === rel.partnerId);
-  if (!partner || !partner.isValid()) {
+  const isDummyPartner = Boolean(rel.partnerIsDummy);
+  const partner = isDummyPartner
+    ? null
+    : world.getAllPlayers().find((p) => p.id === rel.partnerId);
+
+  if (!isDummyPartner && (!partner || !partner.isValid())) {
     player.sendMessage(
       `§e[Família] §f${rel.partnerName} §eprecisa estar online para aprovar o nome e a aparência do(a) ${child.gender}!`
     );
@@ -549,26 +553,30 @@ async function configureNewborn(player, entity, child) {
     const chosenName = rawName.length > 0 ? rawName.slice(0, 20) : child.gender;
     const skinChoice = skins[Number(res.formValues[1]) || 0] || skins[0];
 
-    player.sendMessage(
-      `§d[Família] §fAguardando §e${partner.name} §faprovar o nome §e${chosenName}§f...`
-    );
+    if (!isDummyPartner) {
+      player.sendMessage(
+        `§d[Família] §fAguardando §e${partner.name} §faprovar o nome §e${chosenName}§f...`
+      );
 
-    const approveForm = new MessageFormData()
-      .title("§d👶 Aprovar Nome do Filho")
-      .body(
-        `§f${player.name} §7sugeriu para o(a) nosso(a) §e${child.gender}§7:\n\n` +
-          `§7• Nome: §d§l${chosenName}\n` +
-          `§r§7• Aparência: §f${skinChoice.label}\n\n` +
-          `§fVocê aprova esta escolha?`
-      )
-      .button1("§a❤ Aprovar")
-      .button2("§c✖ Recusar");
+      const approveForm = new MessageFormData()
+        .title("§d👶 Aprovar Nome do Filho")
+        .body(
+          `§f${player.name} §7sugeriu para o(a) nosso(a) §e${child.gender}§7:\n\n` +
+            `§7• Nome: §d§l${chosenName}\n` +
+            `§r§7• Aparência: §f${skinChoice.label}\n\n` +
+            `§fVocê aprova esta escolha?`
+        )
+        .button1("§a❤ Aprovar")
+        .button2("§c✖ Recusar");
 
-    const appRes = await approveForm.show(partner);
-    if (appRes.canceled || appRes.selection !== 0) {
-      player.sendMessage(`§e[Família] ${partner.name} não aprovou a escolha. Tentem novamente!`);
-      partner.sendMessage("§7[Família] Você recusou a sugestão de nome.");
-      return;
+      const appRes = await approveForm.show(partner);
+      if (appRes.canceled || appRes.selection !== 0) {
+        player.sendMessage(`§e[Família] ${partner.name} não aprovou a escolha. Tentem novamente!`);
+        partner.sendMessage("§7[Família] Você recusou a sugestão de nome.");
+        return;
+      }
+    } else {
+      player.sendMessage(`§e[Testes] §aO Parceiro de Testes aprovou automaticamente o nome §f${chosenName}§a!`);
     }
 
     child.name = chosenName;
@@ -579,6 +587,9 @@ async function configureNewborn(player, entity, child) {
     if (babyEntity && babyEntity.isValid()) {
       try {
         babyEntity.triggerEvent(`aneis:set_variant_${child.variant}`);
+        if (child.inCradle) {
+          babyEntity.triggerEvent("aneis:enter_cradle");
+        }
       } catch {}
       updateChildNameTag(babyEntity, child);
     }
@@ -587,11 +598,11 @@ async function configureNewborn(player, entity, child) {
 
     try {
       player.playSound("random.levelup");
-      partner.playSound("random.levelup");
+      if (partner) partner.playSound("random.levelup");
     } catch {}
 
     world.sendMessage(
-      `§d❤ §fO(a) filho(a) de §e${player.name} §fe §e${partner.name} §ffoi registrado(a) como §d§l${child.name} §r§7(${child.gender})§f!`
+      `§d❤ §fO(a) filho(a) de §e${player.name} §fe §e${rel.partnerName} §ffoi registrado(a) como §d§l${child.name} §r§7(${child.gender})§f!`
     );
   } catch {
   } finally {
@@ -795,6 +806,7 @@ export async function openChildMenu(player, entity, heldFoodItem = null, consume
     if (child.inCradle && child.cradlePos) {
       child.mode = "stay";
       try {
+        entity.triggerEvent("aneis:enter_cradle");
         const dim = world.getDimension(child.cradlePos.dimensionId);
         entity.teleport(
           { x: child.cradlePos.x, y: child.cradlePos.y + 0.35, z: child.cradlePos.z },
@@ -805,6 +817,9 @@ export async function openChildMenu(player, entity, heldFoodItem = null, consume
     } else {
       child.mode = "follow";
       child.followParentId = player.id;
+      try {
+        entity.triggerEvent("aneis:leave_cradle");
+      } catch {}
       player.sendMessage(`§d[${child.name}] §eRetirado(a) do Berço! Agora vai te seguir.`);
     }
     updateChildNameTag(entity, child);
@@ -814,6 +829,7 @@ export async function openChildMenu(player, entity, heldFoodItem = null, consume
     child.mode = "follow";
     child.followParentId = player.id;
     try {
+      entity.triggerEvent("aneis:leave_cradle");
       entity.triggerEvent("aneis:enable_passive");
     } catch {}
     updateChildNameTag(entity, child);
@@ -850,6 +866,7 @@ export async function openChildMenu(player, entity, heldFoodItem = null, consume
 function teleportChildHome(entity, child, notifyPlayer = null) {
   if (child.stage === "baby" && child.cradlePos) {
     try {
+      entity.triggerEvent("aneis:enter_cradle");
       const dim = world.getDimension(child.cradlePos.dimensionId);
       entity.teleport(
         { x: child.cradlePos.x, y: child.cradlePos.y + 0.35, z: child.cradlePos.z },

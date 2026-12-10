@@ -31,6 +31,8 @@ import {
   showCoupleMenu,
   trySummonPartner,
   showLoveLetterForm,
+  findDummyEntity,
+  showTestDummyMenu,
 } from "./ui.js";
 import {
   isInsideAnyTotem,
@@ -239,13 +241,46 @@ world.beforeEvents.itemUseOn.subscribe((ev) => {
     system.run(() => {
       useFamilyCradle(player, block, () => consumeMainhandItem(player, ITEMS.BERCO_FAMILIA));
     });
+    return;
+  }
+
+  if (itemStack.typeId === ITEMS.BONECO_TESTE) {
+    ev.cancel = true;
+    system.run(() => {
+      try {
+        const loc = {
+          x: block.location.x + 0.5,
+          y: block.location.y + 1,
+          z: block.location.z + 0.5,
+        };
+        const dummy = player.dimension.spawnEntity("aneis:boneco_teste_ent", loc);
+        dummy.nameTag = "§e🧪 Parceiro de Testes";
+        player.playSound("random.orb");
+        player.sendMessage(
+          "§e[Testes] §aParceiro de Testes invocado! Interaja com ele segurando um Anel para testar tudo sozinho."
+        );
+      } catch {
+        player.sendMessage("§c[Testes] Não foi possível invocar o Boneco de Testes aqui.");
+      }
+    });
   }
 });
 
-// ===== Interação com Entidades (Cofre, Totem, Berço, Filho, Pets, Jogadores) =====
+// ===== Interação com Entidades (Cofre, Totem, Berço, Filho, Boneco de Testes, Pets, Jogadores) =====
 
 world.beforeEvents.playerInteractWithEntity.subscribe((ev) => {
   const { player, target, itemStack } = ev;
+
+  // 0) Boneco de Testes (Criativo) — simula 2º jogador para testar TUDO sozinho!
+  if (target.typeId === "aneis:boneco_teste_ent") {
+    ev.cancel = true;
+    const typeId = itemStack?.typeId || null;
+    system.run(() => {
+      if (!player.isValid() || !target.isValid()) return;
+      handleTestDummyInteraction(player, target, typeId);
+    });
+    return;
+  }
 
   // 1) Proteção de privacidade do Cofre do Casal
   if (
@@ -431,6 +466,190 @@ world.beforeEvents.playerInteractWithEntity.subscribe((ev) => {
     system.run(() => handleSeparationInteraction(player, target));
   }
 });
+
+function handleTestDummyInteraction(player, dummy, typeId) {
+  const rel = getRelationship(player.id);
+
+  // 1) Agachar + mão vazia -> Carinho!
+  if (!typeId && player.isSneaking) {
+    if (rel && rel.partnerIsDummy) {
+      const now = system.currentTick;
+      const nextAllowed = affectionCooldowns.get(rel.coupleId) || 0;
+      if (now < nextAllowed) {
+        const secLeft = Math.ceil((nextAllowed - now) / 20);
+        player.onScreenDisplay.setActionBar(`§d❤ Carinho em recarga (${secLeft}s)`);
+        return;
+      }
+      affectionCooldowns.set(rel.coupleId, now + CONFIG.AFFECTION_COOLDOWN_TICKS);
+      incrementCoupleStat(rel.coupleId, "affections", 1);
+      spawnHeartParticles(player, 6);
+      spawnHeartParticles(dummy, 6);
+      try {
+        player.playSound("note.chime");
+        player.addEffect("regeneration", CONFIG.AFFECTION_REGEN_TICKS, {
+          amplifier: 0,
+          showParticles: false,
+        });
+        player.onScreenDisplay.setActionBar("§d❤ Carinho no Parceiro de Testes! §a(+Regeneração I)");
+      } catch {}
+    } else {
+      player.sendMessage("§e[Testes] Dê um Anel ao Parceiro de Testes primeiro!");
+    }
+    return;
+  }
+
+  // 2) Entregar Buquê de Flores
+  if (typeId === ITEMS.BUQUE_FLORES) {
+    if (!rel || !rel.partnerIsDummy) {
+      player.sendMessage("§e[Testes] Dê um Anel ao Parceiro de Testes primeiro!");
+      return;
+    }
+    if (consumeMainhandItem(player, ITEMS.BUQUE_FLORES)) {
+      addCoupleConsumableBuff(player, ITEMS.BUQUE_FLORES);
+      spawnHeartParticles(player, 8);
+      spawnHeartParticles(dummy, 8);
+      try {
+        player.playSound("random.levelup");
+      } catch {}
+    }
+    return;
+  }
+
+  // 3) Entregar Carta de Separação
+  if (typeId === ITEMS.CARTA_SEPARACAO) {
+    if (!rel || !rel.partnerIsDummy) {
+      player.sendMessage("§c[Testes] Você não está vinculado ao Parceiro de Testes!");
+      return;
+    }
+    if (RINGS[rel.ringType]?.indissoluble) {
+      player.sendMessage(
+        "§e[Anéis] ✦ O §lAnel do Eterno Compromisso §r§enão permite separação! Este vínculo é eterno."
+      );
+      return;
+    }
+    if (consumeMainhandItem(player, ITEMS.CARTA_SEPARACAO)) {
+      closeCoupleVault(rel.coupleId);
+      clearRelationship(player.id);
+      removeBondItem(player);
+      try {
+        player.playSound("random.glass");
+      } catch {}
+      player.sendMessage("§c💔 [Testes] Vínculo com o Parceiro de Testes desfeito!");
+    }
+    return;
+  }
+
+  // 4) Entregar / Evoluir Anel (aceitação automática!)
+  if (typeId && isRingItem(typeId)) {
+    const ringInfo = RINGS[typeId];
+    if (rel && !rel.partnerIsDummy) {
+      player.sendMessage(
+        `§c[Anéis] Poligamia não é permitida! Você já possui vínculo com §e${rel.partnerName}§c.`
+      );
+      return;
+    }
+
+    const isUpgrade = Boolean(rel && rel.partnerIsDummy);
+    if (typeId === ITEMS.ETERNO) {
+      if (!isUpgrade || rel.tier < 3) {
+        player.sendMessage(
+          "§c[Anéis] O §eAnel do Eterno Compromisso §csó pode ser usado por jogadores já §bCasados§c!"
+        );
+        return;
+      }
+      const marriedSince = rel.marriedAt ?? rel.pairedAt ?? system.currentTick;
+      const marriedDays = Math.floor(
+        Math.max(0, system.currentTick - marriedSince) / CONFIG.TICKS_PER_DAY
+      );
+      if (marriedDays < CONFIG.ETERNAL_REQUIRED_DAYS) {
+        player.sendMessage(
+          `§c[Anéis] O Anel do Eterno Compromisso exige §e${CONFIG.ETERNAL_REQUIRED_DAYS} dias casados§c! §7(Atual: ${marriedDays}/${CONFIG.ETERNAL_REQUIRED_DAYS}d — use o Painel Admin com /tag @s add aneis_admin para avançar!)`
+        );
+        return;
+      }
+    }
+
+    if (isUpgrade) {
+      const currentRing = RINGS[rel.ringType];
+      if (currentRing && ringInfo.tier < currentRing.tier) {
+        player.sendMessage(
+          `§c[Anéis] Não é possível trocar por um anel de nível inferior! §7(Atual: ${currentRing.shortName})`
+        );
+        return;
+      }
+    }
+
+    if (!consumeMainhandItem(player, typeId)) return;
+
+    const coupleId = makeCoupleId(player.id, "dummy_partner");
+    const now = system.currentTick;
+    const pairedAt = isUpgrade && rel?.pairedAt ? rel.pairedAt : now;
+    const marriedAt = rel?.marriedAt || (ringInfo.tier >= 3 ? now : undefined);
+
+    closeCoupleVault(coupleId);
+
+    setRelationship(player.id, {
+      partnerId: dummy.id,
+      partnerName: "Parceiro de Testes",
+      partnerIsDummy: true,
+      ringType: typeId,
+      tier: ringInfo.tier,
+      material: ringInfo.material,
+      coupleId,
+      pairedAt,
+      marriedAt,
+    });
+
+    ensureBondItem(player);
+    spawnHeartParticles(player, 10);
+    spawnHeartParticles(dummy, 10);
+    try {
+      player.playSound("random.levelup");
+    } catch {}
+    player.sendMessage(
+      `§e[Testes] §aO Parceiro de Testes aceitou o ${ringInfo.color}§l${ringInfo.name}§r§a! Use o §dVínculo do Casal §apara testar todas as funções.`
+    );
+    return;
+  }
+
+  // 5) Clique normal (sem item) -> Menu do Boneco de Testes
+  showTestDummyMenu(
+    player,
+    dummy,
+    () => {
+      // Simular receber Carta de Separação (Coração Partido em MIM)
+      const curRel = getRelationship(player.id);
+      if (curRel) {
+        closeCoupleVault(curRel.coupleId);
+        clearRelationship(player.id);
+        removeBondItem(player);
+      }
+      setSeparationPenalty(player.id, {
+        active: true,
+        expiresAtTick: system.currentTick + CONFIG.SEPARATION_DURATION_TICKS,
+        kills: 0,
+      });
+      try {
+        player.playSound("mob.wither.break_block");
+      } catch {}
+      player.sendMessage(
+        `§c[Testes] 💔 Penalidade de Carta de Separação aplicada em você! Mate §e${CONFIG.REDEMPTION_KILLS_REQUIRED} mobs hostis §cpara testar o Buff Eterno.`
+      );
+    },
+    () => {
+      const curRel = getRelationship(player.id);
+      if (curRel && curRel.partnerIsDummy) {
+        closeCoupleVault(curRel.coupleId);
+        clearRelationship(player.id);
+        removeBondItem(player);
+      }
+      try {
+        dummy.remove();
+      } catch {}
+      player.sendMessage("§e[Testes] Boneco de Testes removido.");
+    }
+  );
+}
 
 function handleAffectionInteraction(player, target, rel) {
   const now = system.currentTick;
@@ -913,6 +1132,23 @@ world.afterEvents.entityHurt.subscribe((ev) => {
     return;
   }
 
+  // 1.5) Boneco de Testes: simula proteção sem fogo amigo de casados!
+  if (victim.typeId === "aneis:boneco_teste_ent" && attacker) {
+    const rel = getRelationship(attacker.id);
+    const ring = rel ? RINGS[rel.ringType] : null;
+    if (rel && rel.partnerIsDummy && ring && ring.friendlyFireProtected) {
+      try {
+        const h = victim.getComponent("minecraft:health");
+        if (h && h.currentValue > 0) {
+          h.setCurrentValue(Math.min(h.effectiveMax, h.currentValue + ev.damage));
+        }
+        victim.extinguishFire(false);
+        attacker.onScreenDisplay.setActionBar("§d❤ Você não pode causar dano ao seu cônjuge!");
+      } catch {}
+    }
+    return;
+  }
+
   // 2) Pets compartilhados do casal (Namoro+)
   if (victim.typeId !== "minecraft:player" && attacker) {
     const rel = getRelationship(attacker.id);
@@ -969,7 +1205,9 @@ world.afterEvents.entityDie.subscribe((ev) => {
   if (HOSTILE_MOBS.has(dead.typeId)) {
     const kRel = getRelationship(killer.id);
     if (kRel && kRel.tier >= 2) {
-      const partner = world.getAllPlayers().find((p) => p.id === kRel.partnerId);
+      const partner = kRel.partnerIsDummy
+        ? findDummyEntity(kRel.partnerId)
+        : world.getAllPlayers().find((p) => p.id === kRel.partnerId);
       if (
         partner &&
         partner.isValid() &&
@@ -979,7 +1217,7 @@ world.afterEvents.entityDie.subscribe((ev) => {
         incrementCoupleStat(kRel.coupleId, "mobsTogether", 1);
         try {
           killer.addExperience(5);
-          partner.addExperience(5);
+          if (!kRel.partnerIsDummy) partner.addExperience(5);
         } catch {}
       }
     }
@@ -1134,7 +1372,9 @@ system.runInterval(() => {
     if (rel && !sepActive) {
       const ring = RINGS[rel.ringType];
       if (ring) {
-        const partner = playerMap.get(rel.partnerId);
+        const partner = rel.partnerIsDummy
+          ? findDummyEntity(rel.partnerId)
+          : playerMap.get(rel.partnerId);
         let coupleBuffActive = true;
         let distText = "";
 

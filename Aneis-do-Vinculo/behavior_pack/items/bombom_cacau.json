@@ -9,7 +9,11 @@
       }
     },
     "components": {
-      "minecraft:icon": "aneis_bombom_cacau",
+      "minecraft:icon": {
+        "textures": {
+          "default": "aneis_bombom_cacau"
+        }
+      },
       "minecraft:display_name": {
         "value": "item.aneis:bombom_cacau"
       },

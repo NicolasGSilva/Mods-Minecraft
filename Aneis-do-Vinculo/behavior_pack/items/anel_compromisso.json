@@ -8,7 +8,11 @@
       }
     },
     "components": {
-      "minecraft:icon": "aneis_anel_compromisso",
+      "minecraft:icon": {
+        "textures": {
+          "default": "aneis_anel_compromisso"
+        }
+      },
       "minecraft:display_name": {
         "value": "item.aneis:anel_compromisso"
       },

@@ -3,11 +3,19 @@
   "minecraft:item": {
     "description": {
       "identifier": "aneis:chocalho",
-      "menu_category": { "category": "items" }
+      "menu_category": {
+        "category": "items"
+      }
     },
     "components": {
-      "minecraft:icon": "aneis_chocalho",
-      "minecraft:display_name": { "value": "item.aneis:chocalho" },
+      "minecraft:icon": {
+        "textures": {
+          "default": "aneis_chocalho"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "item.aneis:chocalho"
+      },
       "minecraft:max_stack_size": 16,
       "minecraft:rarity": "common"
     }

@@ -3,11 +3,19 @@
   "minecraft:item": {
     "description": {
       "identifier": "aneis:violao_madeira",
-      "menu_category": { "category": "items" }
+      "menu_category": {
+        "category": "items"
+      }
     },
     "components": {
-      "minecraft:icon": "aneis_violao_madeira",
-      "minecraft:display_name": { "value": "item.aneis:violao_madeira" },
+      "minecraft:icon": {
+        "textures": {
+          "default": "aneis_violao_madeira"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "item.aneis:violao_madeira"
+      },
       "minecraft:max_stack_size": 16,
       "minecraft:rarity": "uncommon"
     }

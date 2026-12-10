@@ -8,7 +8,11 @@
       }
     },
     "components": {
-      "minecraft:icon": "aneis_berco_familia",
+      "minecraft:icon": {
+        "textures": {
+          "default": "aneis_berco_familia"
+        }
+      },
       "minecraft:display_name": {
         "value": "item.aneis:berco_familia"
       },

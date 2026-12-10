@@ -3,11 +3,19 @@
   "minecraft:item": {
     "description": {
       "identifier": "aneis:medalhao_heroi",
-      "menu_category": { "category": "items" }
+      "menu_category": {
+        "category": "items"
+      }
     },
     "components": {
-      "minecraft:icon": "aneis_medalhao_heroi",
-      "minecraft:display_name": { "value": "item.aneis:medalhao_heroi" },
+      "minecraft:icon": {
+        "textures": {
+          "default": "aneis_medalhao_heroi"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "item.aneis:medalhao_heroi"
+      },
       "minecraft:max_stack_size": 16,
       "minecraft:glint": true,
       "minecraft:rarity": "epic"

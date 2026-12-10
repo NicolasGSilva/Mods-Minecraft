@@ -9,7 +9,11 @@
       }
     },
     "components": {
-      "minecraft:icon": "aneis_jantar_romantico",
+      "minecraft:icon": {
+        "textures": {
+          "default": "aneis_jantar_romantico"
+        }
+      },
       "minecraft:display_name": {
         "value": "item.aneis:jantar_romantico"
       },

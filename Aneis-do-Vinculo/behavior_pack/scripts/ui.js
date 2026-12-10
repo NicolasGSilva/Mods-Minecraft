@@ -112,6 +112,20 @@ function getPartnerTrackerInfo(player, partner) {
   };
 }
 
+export function findDummyEntity(dummyId) {
+  for (const dName of ["overworld", "nether", "the_end"]) {
+    try {
+      const dim = world.getDimension(dName);
+      const list = dim.getEntities({ type: "aneis:boneco_teste_ent" });
+      for (const e of list) {
+        if (e.id === dummyId) return e;
+      }
+      if (list.length > 0) return list[0];
+    } catch {}
+  }
+  return null;
+}
+
 export async function showCoupleMenu(player) {
   const rel = getRelationship(player.id);
   const sep = getSeparationPenalty(player.id);
@@ -143,7 +157,9 @@ export async function showCoupleMenu(player) {
   }
 
   const ring = RINGS[rel.ringType];
-  const partner = world.getAllPlayers().find((p) => p.id === rel.partnerId);
+  const partner = rel.partnerIsDummy
+    ? findDummyEntity(rel.partnerId)
+    : world.getAllPlayers().find((p) => p.id === rel.partnerId);
   const tracker = getPartnerTrackerInfo(player, partner);
   const daysTogether = Math.floor(
     Math.max(0, system.currentTick - (rel.pairedAt || 0)) / CONFIG.TICKS_PER_DAY
@@ -342,7 +358,9 @@ export function trySummonPartner(player, rel) {
     return;
   }
 
-  const partner = world.getAllPlayers().find((p) => p.id === rel.partnerId);
+  const partner = rel.partnerIsDummy
+    ? findDummyEntity(rel.partnerId)
+    : world.getAllPlayers().find((p) => p.id === rel.partnerId);
   if (!partner || !partner.isValid()) {
     player.sendMessage(`§c[Anéis] ${rel.partnerName} não está online no momento.`);
     return;
@@ -358,14 +376,41 @@ export function trySummonPartner(player, rel) {
 
     try {
       player.playSound("mob.endermen.portal");
-      partner.playSound("mob.endermen.portal");
+      if (!rel.partnerIsDummy) partner.playSound("mob.endermen.portal");
     } catch {}
 
-    player.sendMessage(`§b[Anéis] ❤ Você invocou ${partner.name} para te ajudar!`);
-    partner.sendMessage(`§b[Anéis] ❤ ${player.name} está com pouca vida e invocou você!`);
+    player.sendMessage(`§b[Anéis] ❤ Você invocou ${rel.partnerName} para te ajudar!`);
+    if (!rel.partnerIsDummy) {
+      partner.sendMessage(`§b[Anéis] ❤ ${player.name} está com pouca vida e invocou você!`);
+    }
   } catch {
     player.sendMessage("§c[Anéis] Não foi possível teleportar seu cônjuge agora.");
   }
+}
+
+export async function showTestDummyMenu(player, dummyEntity, onSimulateReceiveSeparation, onRemoveDummy) {
+  const form = new ActionFormData()
+    .title("§e🧪 Parceiro de Testes")
+    .body(
+      "§7Use este boneco exclusivo do Criativo para testar todas as mecânicas solo:\n\n" +
+        "§7• Clique segurando um §dAnel §7para vincular/evoluir\n" +
+        "§7• Agache + clique (mão vazia) para testar §dCarinho\n" +
+        "§7• Clique segurando §dBuquê §7ou §cCarta de Separação\n" +
+        "§7• Aprovação automática ao nomear seu §dFilho\n"
+    )
+    .button("§c💔 Simular Receber Carta de Separação (em MIM)")
+    .button("§7🗑 Remover Boneco de Testes")
+    .button("§7Fechar");
+
+  try {
+    const res = await form.show(player);
+    if (res.canceled || res.selection === undefined) return;
+    if (res.selection === 0) {
+      onSimulateReceiveSeparation();
+    } else if (res.selection === 1) {
+      onRemoveDummy();
+    }
+  } catch {}
 }
 
 export async function showLoveLetterForm(player, partnerName) {

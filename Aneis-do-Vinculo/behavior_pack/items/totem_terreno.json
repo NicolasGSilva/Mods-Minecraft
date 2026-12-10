@@ -8,7 +8,11 @@
       }
     },
     "components": {
-      "minecraft:icon": "aneis_totem_terreno",
+      "minecraft:icon": {
+        "textures": {
+          "default": "aneis_totem_terreno"
+        }
+      },
       "minecraft:display_name": {
         "value": "item.aneis:totem_terreno"
       },

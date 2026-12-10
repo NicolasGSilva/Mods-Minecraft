@@ -8,7 +8,11 @@
       }
     },
     "components": {
-      "minecraft:icon": "aneis_vinculo_casal",
+      "minecraft:icon": {
+        "textures": {
+          "default": "aneis_vinculo_casal"
+        }
+      },
       "minecraft:display_name": {
         "value": "item.aneis:vinculo_casal"
       },

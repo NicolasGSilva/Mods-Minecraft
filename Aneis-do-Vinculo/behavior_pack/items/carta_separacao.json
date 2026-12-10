@@ -8,7 +8,11 @@
       }
     },
     "components": {
-      "minecraft:icon": "aneis_carta_separacao",
+      "minecraft:icon": {
+        "textures": {
+          "default": "aneis_carta_separacao"
+        }
+      },
       "minecraft:display_name": {
         "value": "item.aneis:carta_separacao"
       },

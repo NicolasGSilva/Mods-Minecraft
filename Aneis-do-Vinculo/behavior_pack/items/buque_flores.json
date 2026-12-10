@@ -8,7 +8,11 @@
       }
     },
     "components": {
-      "minecraft:icon": "aneis_buque_flores",
+      "minecraft:icon": {
+        "textures": {
+          "default": "aneis_buque_flores"
+        }
+      },
       "minecraft:display_name": {
         "value": "item.aneis:buque_flores"
       },

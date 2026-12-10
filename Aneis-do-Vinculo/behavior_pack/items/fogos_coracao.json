@@ -8,7 +8,11 @@
       }
     },
     "components": {
-      "minecraft:icon": "aneis_fogos_coracao",
+      "minecraft:icon": {
+        "textures": {
+          "default": "aneis_fogos_coracao"
+        }
+      },
       "minecraft:display_name": {
         "value": "item.aneis:fogos_coracao"
       },

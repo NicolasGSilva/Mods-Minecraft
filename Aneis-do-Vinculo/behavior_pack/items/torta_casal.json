@@ -9,7 +9,11 @@
       }
     },
     "components": {
-      "minecraft:icon": "aneis_torta_casal",
+      "minecraft:icon": {
+        "textures": {
+          "default": "aneis_torta_casal"
+        }
+      },
       "minecraft:display_name": {
         "value": "item.aneis:torta_casal"
       },

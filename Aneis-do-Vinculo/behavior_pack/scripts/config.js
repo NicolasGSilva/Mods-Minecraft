@@ -97,6 +97,8 @@ export const ITEMS = {
   VIOLAO_MADEIRA: "aneis:violao_madeira",
   DIARIO_AVENTURAS: "aneis:diario_aventuras",
   MEDALHAO_HEROI: "aneis:medalhao_heroi",
+  // Item exclusivo do Criativo para testes solo
+  BONECO_TESTE: "aneis:boneco_teste",
 };
 
 export const CHILD_GIFTS = {
