@@ -50,9 +50,10 @@ export const CONFIG = {
   CHILD_FEED_GROWTH_BONUS_DAYS: 0.5,     // +0,5 dia de buff de crescimento por refeição
   CRADLE_MAX_DISTANCE_FROM_BED: 20,      // Berço até 20 blocos da Cama de Casal
   CHILD_FLEE_HEALTH_RATIO: 0.35,         // Abaixo de 35% pede permissão para fugir
-  CHILD_INITIAL_LOVE: 50,                // Amor inicial (0..100)
-  CHILD_LOVE_CARING_THRESHOLD: 50,       // >= 50 ao virar Jovem = Carinhoso; < 50 = Revoltado
-  CHILD_LOVE_REDEEM_THRESHOLD: 75,       // Se Revoltado, precisa atingir 75 para perdoar os pais
+  CHILD_INITIAL_LOVE: 30,                // Começa em 30/100 (exige dedicação para conquistar!)
+  CHILD_LOVE_HATE_MAX: 29,               // 0..29 = Odeia / Revoltado
+  CHILD_LOVE_HIGH_MIN: 70,               // 70..100 = Ama os Pais (buffs próprios + presentes bons)
+  PARENTING_BUFF_RANGE: 24,              // Raio para Buff de Paternidade/Maternidade somar aos buffs do casal
 
   // Marcos de aniversário de relacionamento (em dias do Minecraft)
   ANNIVERSARY_MILESTONES: [25, 50, 75, 100],
@@ -97,6 +98,8 @@ export const ITEMS = {
   VIOLAO_MADEIRA: "aneis:violao_madeira",
   DIARIO_AVENTURAS: "aneis:diario_aventuras",
   MEDALHAO_HEROI: "aneis:medalhao_heroi",
+  // Arma exclusiva para filhos (10 de dano na mão do filho, 2 na mão de players)
+  ESPADA_FILHO_PRODIGO: "aneis:espada_filho_prodigo",
   // Item exclusivo do Criativo para testes solo
   BONECO_TESTE: "aneis:boneco_teste",
 };
@@ -104,37 +107,37 @@ export const ITEMS = {
 export const CHILD_GIFTS = {
   [ITEMS.CHOCALHO]: {
     name: "Chocalho de Madeira",
-    love: 8,
+    love: 4,
     stages: ["baby", "child"],
     stageHint: "Bebê ou Criança",
   },
   [ITEMS.URSINHO_PELUCIA]: {
     name: "Ursinho de Pelúcia",
-    love: 15,
+    love: 7,
     stages: ["baby", "child"],
     stageHint: "Bebê ou Criança",
   },
   [ITEMS.CARRINHO_MADEIRA]: {
     name: "Carrinho de Madeira",
-    love: 22,
+    love: 10,
     stages: ["child"],
     stageHint: "Criança",
   },
   [ITEMS.VIOLAO_MADEIRA]: {
     name: "Violão Acústico",
-    love: 12,
+    love: 5,
     stages: ["youth"],
     stageHint: "Jovem",
   },
   [ITEMS.DIARIO_AVENTURAS]: {
     name: "Diário de Aventuras",
-    love: 18,
+    love: 8,
     stages: ["youth"],
     stageHint: "Jovem",
   },
   [ITEMS.MEDALHAO_HEROI]: {
     name: "Medalhão do Herói",
-    love: 28,
+    love: 12,
     stages: ["youth"],
     stageHint: "Jovem",
   },

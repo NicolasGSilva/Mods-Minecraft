@@ -57,6 +57,7 @@ import {
   evaluateEquipment,
   tryEquipItemOnChild,
   giveGiftToChild,
+  getParentingBonusesForPlayer,
 } from "./child.js";
 
 const busyPlayers = new Set();
@@ -1097,6 +1098,29 @@ world.afterEvents.entityHurt.subscribe((ev) => {
   const victim = ev.hurtEntity;
   if (!victim || !victim.isValid()) return;
 
+  // 0) Espada do Filho Pródigo na mão do Filho: total de 10 de dano (base 7 + 3 bônus)!
+  const rawAttacker = ev.damageSource?.damagingEntity;
+  if (rawAttacker && rawAttacker.typeId === "aneis:filho_casal" && victim.typeId !== "minecraft:player") {
+    try {
+      const eq = rawAttacker.getComponent("minecraft:equippable");
+      const mh = eq?.getEquipment(EquipmentSlot.Mainhand);
+      if (mh && mh.typeId === ITEMS.ESPADA_FILHO_PRODIGO) {
+        const vh = victim.getComponent("minecraft:health");
+        if (vh && vh.currentValue > 0) {
+          const extra = Math.max(0, 10 - ev.damage);
+          if (extra > 0) {
+            vh.setCurrentValue(Math.max(0, vh.currentValue - extra));
+          }
+          victim.dimension.spawnParticle("minecraft:critical_hit_emitter", {
+            x: victim.location.x,
+            y: victim.location.y + 1.0,
+            z: victim.location.z,
+          });
+        }
+      }
+    } catch {}
+  }
+
   const attacker = resolvePlayerAttacker(ev.damageSource);
 
   // 1) Filho do Casal ferido
@@ -1514,6 +1538,33 @@ system.runInterval(() => {
               }
             }
           } catch {}
+        }
+
+        // Buffs de Paternidade/Maternidade: SOMAM aos buffs do anel do cônjuge!
+        const pBonus = getParentingBonusesForPlayer(player, rel);
+        if (pBonus.strengthAdd > 0) {
+          bestStrengthAmp = bestStrengthAmp < 0 ? pBonus.strengthAdd - 1 : bestStrengthAmp + pBonus.strengthAdd;
+        }
+        if (pBonus.healthBoostAdd > 0) {
+          bestHealthAmp = bestHealthAmp < 0 ? pBonus.healthBoostAdd - 1 : bestHealthAmp + pBonus.healthBoostAdd;
+        }
+        if (pBonus.speedAdd > 0) {
+          bestSpeedAmp = bestSpeedAmp < 0 ? pBonus.speedAdd - 1 : bestSpeedAmp + pBonus.speedAdd;
+        }
+        if (pBonus.resistanceAdd > 0) {
+          bestResistanceAmp = Math.min(
+            3,
+            bestResistanceAmp < 0 ? pBonus.resistanceAdd - 1 : bestResistanceAmp + pBonus.resistanceAdd
+          );
+        }
+        if (pBonus.hasteAmp >= 0) {
+          applyBuffEffect(player, "haste", pBonus.hasteAmp, 60);
+        }
+        if (pBonus.nightVision) {
+          applyBuffEffect(player, "night_vision", 0, 240);
+        }
+        if (pBonus.regenAmp >= 0) {
+          applyBuffEffect(player, "regeneration", pBonus.regenAmp, 60);
         }
 
         // Atualiza HUD do Slot Virtual do Anel (quando segurando o Vínculo)

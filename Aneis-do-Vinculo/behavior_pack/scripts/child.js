@@ -23,7 +23,9 @@ const STAGE_LABELS = {
 const MODE_LABELS = {
   follow: "Seguindo",
   stay: "Em Casa",
-  helper: "Ajudante de Coleta",
+  helper: "Colheita / Ajudante",
+  hunt: "Caçando",
+  mine: "Minerando",
   guardian: "Guardião",
 };
 
@@ -77,6 +79,7 @@ const WEAPON_SCORES = {
   "minecraft:diamond_axe": 30,
   "minecraft:netherite_axe": 39,
   "minecraft:trident": 34,
+  [ITEMS.ESPADA_FILHO_PRODIGO]: 60,
 };
 
 const ARMOR_SCORES = {
@@ -167,10 +170,10 @@ export function tryEquipItemOnChild(entity, child, newItem, giverPlayer = null) 
       } catch {}
     }
     if (giverPlayer) {
-      adjustChildLove(child, 5, entity);
+      adjustChildLove(child, 3, entity);
       updateChildRecord(child);
       const dropMsg = currentItem ? " Soltei o anterior no chão por ser mais fraco." : "";
-      giverPlayer.sendMessage(`§d[${child.name}]: §aEquipei esse item mais eficiente!${dropMsg} §7(+5 Amor)`);
+      giverPlayer.sendMessage(`§d[${child.name}]: §aEquipei esse item mais eficiente!${dropMsg} §7(+3 Amor)`);
     }
     try {
       entity.dimension.spawnParticle("minecraft:heart_particle", {
@@ -197,6 +200,9 @@ export function tryEquipItemOnChild(entity, child, newItem, giverPlayer = null) 
 const fleePromptCooldowns = new Map();
 const dialogueCooldowns = new Map();
 const careCooldowns = new Map();
+const giftToParentCooldowns = new Map();
+const vandalismCooldowns = new Map();
+const activityBondCooldowns = new Map();
 const pendingFleePrompts = new Set();
 const busyConfig = new Set();
 const starveWarned = new Set();
@@ -206,33 +212,90 @@ const REBELLIOUS_LINES = [
   "Não sou obrigado a te obedecer!",
   "Você nem cuidou de mim quando eu precisava!",
   "Me deixa em paz, eu faço o que eu quiser!",
-  "Agora quer mandar em mim? Esquece!",
+  "Sai de perto de mim!",
+  "Preferia ter crescido sozinho!",
 ];
+
+const LOVE_GIFT_ITEMS = [
+  { id: "minecraft:poppy", name: "uma flor" },
+  { id: "minecraft:oxeye_daisy", name: "uma margarida" },
+  { id: "minecraft:cooked_beef", name: "carne assada da caçada" },
+  { id: "minecraft:cooked_chicken", name: "frango assado" },
+  { id: "minecraft:apple", name: "uma maçã fresquinha" },
+  { id: "minecraft:iron_ingot", name: "uma barra de ferro" },
+  { id: "minecraft:gold_ingot", name: "uma barra de ouro" },
+];
+
+const HATE_GIFT_ITEMS = [
+  { id: "minecraft:dirt", name: "terra" },
+  { id: "minecraft:stick", name: "um graveto velho" },
+  { id: "minecraft:rotten_flesh", name: "carne podre" },
+  { id: "minecraft:cobblestone", name: "pedregulho inútil" },
+];
+
+const VANDALISM_BLOCKS = new Set([
+  "minecraft:glass",
+  "minecraft:glass_pane",
+  "minecraft:torch",
+  "minecraft:poppy",
+  "minecraft:dandelion",
+  "minecraft:flower_pot",
+  "minecraft:dirt",
+  "minecraft:grass_block",
+]);
 
 function randomRebelliousLine() {
   return REBELLIOUS_LINES[Math.floor(Math.random() * REBELLIOUS_LINES.length)];
 }
 
+export function getChildAffinity(child) {
+  const love = typeof child.loveScore === "number" ? child.loveScore : CONFIG.CHILD_INITIAL_LOVE;
+  if (love <= CONFIG.CHILD_LOVE_HATE_MAX) return "hate";
+  if (love >= CONFIG.CHILD_LOVE_HIGH_MIN) return "love";
+  return "neutral";
+}
+
 export function adjustChildLove(child, delta, entity = null) {
+  const prevAffinity = getChildAffinity(child);
   const cur = typeof child.loveScore === "number" ? child.loveScore : CONFIG.CHILD_INITIAL_LOVE;
   child.loveScore = Math.max(0, Math.min(100, cur + delta));
   if (delta > 0) {
     child.lastCareTick = system.currentTick;
   }
 
-  // Se era Jovem Revoltado e atingiu amor >= 75, perdoa os pais e vira Carinhoso!
-  if (
-    child.stage === "youth" &&
-    child.personality === "rebellious" &&
-    child.loveScore >= CONFIG.CHILD_LOVE_REDEEM_THRESHOLD
-  ) {
-    child.personality = "caring";
+  const newAffinity = getChildAffinity(child);
+
+  // Personalidade dinâmica mesmo depois de Jovem!
+  if (child.stage === "youth") {
+    if (newAffinity === "hate") {
+      child.personality = "rebellious";
+      if (prevAffinity !== "hate") {
+        child.mode = "stay";
+        try {
+          entity?.triggerEvent("aneis:enable_passive");
+        } catch {}
+        world.sendMessage(
+          `§c⚡ §e${child.name} §cficou revoltado(a) com a falta de cuidado! Ele(a) não obedece mais os pais.`
+        );
+      }
+    } else if (newAffinity === "love") {
+      child.personality = "caring";
+      if (prevAffinity !== "love") {
+        world.sendMessage(
+          `§d❤ §e${child.name} §aagora §dama profundamente seus pais§a! (Recebe buffs ao lado deles e traz presentes!)`
+        );
+      }
+    } else {
+      child.personality = "neutral";
+      if (prevAffinity === "hate") {
+        world.sendMessage(
+          `§e✨ §f${child.name} §ese acalmou e voltou a ouvir seus pais!`
+        );
+      }
+    }
     if (entity && entity.isValid()) {
       updateChildNameTag(entity, child);
     }
-    world.sendMessage(
-      `§d❤ §e${child.name} §aperdoou seus pais pelo carinho recebido e se tornou um(a) jovem §dCarinhoso(a)§a!`
-    );
   }
 }
 
@@ -302,7 +365,8 @@ function updateChildNameTag(entity, child) {
   if (child.stage === "baby" && child.inCradle) {
     extra = " §a[No Berço]";
   } else if (child.stage === "youth") {
-    extra = child.personality === "rebellious" ? " §c[Revoltado]" : " §a[Carinhoso]";
+    const aff = getChildAffinity(child);
+    extra = aff === "hate" ? " §c[Revoltado]" : aff === "love" ? " §d[Amoroso]" : " §e[Jovem]";
   }
   try {
     entity.nameTag = `§d${icon} ${child.name} §7(${stageShort})${extra}`;
@@ -337,7 +401,7 @@ function feedChild(entity, child, notifyPlayer = null) {
   starveWarned.delete(child.id);
 
   if (notifyPlayer) {
-    adjustChildLove(child, 6, entity);
+    adjustChildLove(child, 3, entity);
   }
 
   // Buff de crescimento de +0,5 dia para Bebê e Criança
@@ -359,7 +423,7 @@ function feedChild(entity, child, notifyPlayer = null) {
   updateChildRecord(child);
   if (notifyPlayer) {
     const bonusText =
-      child.stage !== "youth" ? " §a(+0,5 dia de crescimento, +6 Amor!)" : " §a(+Vida, +6 Amor!)";
+      child.stage !== "youth" ? " §a(+0,5 dia de crescimento, +3 Amor!)" : " §a(+Vida, +3 Amor!)";
     notifyPlayer.sendMessage(
       `§d[${child.name}] §fAlimentado(a)! §7(${child.feedsToday}/${maxFeeds} hoje)${bonusText}`
     );
@@ -696,31 +760,30 @@ export async function openChildMenu(player, entity, heldFoodItem = null, consume
   }
 
   const love = typeof child.loveScore === "number" ? child.loveScore : CONFIG.CHILD_INITIAL_LOVE;
-  const isRebellious = child.stage === "youth" && child.personality === "rebellious";
+  const affinity = getChildAffinity(child);
+  const isRebellious = child.stage === "youth" && affinity === "hate";
   const persLabel =
-    child.stage === "youth"
-      ? isRebellious
-        ? "§cRevoltado (Não obedece)"
-        : "§aCarinhoso (Ajuda os pais)"
-      : love >= CONFIG.CHILD_LOVE_CARING_THRESHOLD
-      ? "§aCrescendo com Amor"
-      : "§eSentindo falta de carinho";
+    affinity === "hate"
+      ? "§cOdeia / Revoltado (Recusa ordens)"
+      : affinity === "love"
+      ? "§dAma os Pais (Buffs + Presentes!)"
+      : "§eNeutro (Faça atividades juntos!)";
 
   const body =
     `§7Nome: §d§l${child.name} §r§7(${child.gender})\n` +
     `§7Fase: §e${STAGE_LABELS[child.stage]}\n` +
-    `§7Personalidade: ${persLabel}\n` +
-    `§7Amor: §d❤ ${love}/100\n` +
+    `§7Relação: ${persLabel}\n` +
+    `§7Amor: §d❤ ${love}/100 §8(70+ Ama | 0-29 Odeia)\n` +
     `§7Vida: §c❤ ${hpText}\n` +
     `§7Crescimento: ${growthLine}\n` +
     `§7Refeições hoje: §a${feedsToday}/${maxFeeds}\n` +
     hungerLine +
-    `§7Modo Atual: §b${child.stage === "baby" && child.inCradle ? "No Berço (Imune)" : MODE_LABELS[child.mode]}\n`;
+    `§7Tarefa Atual: §b${child.stage === "baby" && child.inCradle ? "No Berço (Imune)" : MODE_LABELS[child.mode]}\n`;
 
   const actions = [];
   const form = new ActionFormData().title(`§d👶 ${child.name}`).body(body);
 
-  form.button("§d❤ Fazer Carinho (+5 Amor)");
+  form.button("§d❤ Fazer Carinho (+2 Amor)");
   actions.push("pet_care");
 
   if (child.stage === "baby") {
@@ -733,20 +796,26 @@ export async function openChildMenu(player, entity, heldFoodItem = null, consume
   }
 
   if (child.stage !== "baby" || !child.inCradle) {
-    form.button("§b👣 Modo: Seguir-me");
+    form.button("§b👣 Seguir-me");
     actions.push("follow");
 
-    form.button("§e🏠 Modo: Ficar em Casa / Patrulhar");
+    form.button("§e🏠 Ficar em Casa / Patrulhar");
     actions.push("stay");
   }
 
   if (child.stage === "child" || child.stage === "youth") {
-    form.button("§a🌾 Modo: Ajudante de Coleta");
+    form.button("§a🌾 Tarefa: Colher / Ajudante (+Velocidade)");
     actions.push("helper");
+
+    form.button("§9⛏ Tarefa: Minerar (+Pressa II & Visão Noturna)");
+    actions.push("mine");
   }
 
   if (child.stage === "youth") {
-    form.button("§c⚔ Modo: Guardião (Combate)");
+    form.button("§6🏹 Tarefa: Caçar (+Força somada!)");
+    actions.push("hunt");
+
+    form.button("§c🛡 Tarefa: Guardião (+Resistência & +Vida)");
     actions.push("guardian");
   }
 
@@ -774,8 +843,8 @@ export async function openChildMenu(player, entity, heldFoodItem = null, consume
       player.sendMessage(`§e[${child.name}] Aguarde ${sec}s para fazer carinho novamente.`);
       return;
     }
-    careCooldowns.set(child.id, now + 30 * 20);
-    adjustChildLove(child, 5, entity);
+    careCooldowns.set(child.id, now + 120 * 20); // 2 minutos de cooldown
+    adjustChildLove(child, 2, entity);
     updateChildRecord(child);
     try {
       entity.dimension.spawnParticle("minecraft:heart_particle", {
@@ -785,9 +854,9 @@ export async function openChildMenu(player, entity, heldFoodItem = null, consume
       });
       player.playSound("note.chime");
     } catch {}
-    if (child.stage === "youth" && child.personality === "rebellious") {
+    if (isRebellious) {
       player.sendMessage(
-        `§c[${child.name}]: §7Hmph... tá bom. §d(Amor: ${child.loveScore}/100 — atinja ${CONFIG.CHILD_LOVE_REDEEM_THRESHOLD} para perdoar)`
+        `§c[${child.name}]: §7Hmph... tá bom. §d(Amor: ${child.loveScore}/100 — chegue a 30 para acalmar)`
       );
     } else {
       player.sendMessage(`§d[${child.name}]: §fObrigado pelo carinho, ${player.name}! ❤ §7(Amor: ${child.loveScore}/100)`);
@@ -795,7 +864,7 @@ export async function openChildMenu(player, entity, heldFoodItem = null, consume
     return;
   }
 
-  // Jovem Revoltado não obedece nenhum comando dos pais!
+  // Filho que odeia os pais NÃO aceita nenhum pedido!
   if (isRebellious && act !== "close") {
     player.sendMessage(`§c[${child.name}]: §7${randomRebelliousLine()}`);
     return;
@@ -849,7 +918,23 @@ export async function openChildMenu(player, entity, heldFoodItem = null, consume
       entity.triggerEvent("aneis:enable_passive");
     } catch {}
     updateChildRecord(child);
-    player.sendMessage(`§d[${child.name}] §aModo Ajudante ativado!`);
+    player.sendMessage(`§d[${child.name}] §aTarefa Colheita ativada! (+Velocidade & Regeneração perto de mim)`);
+  } else if (act === "mine") {
+    child.mode = "mine";
+    child.followParentId = player.id;
+    try {
+      entity.triggerEvent("aneis:enable_passive");
+    } catch {}
+    updateChildRecord(child);
+    player.sendMessage(`§d[${child.name}] §9Tarefa Mineração ativada! (+Pressa II & Visão Noturna perto de mim)`);
+  } else if (act === "hunt") {
+    child.mode = "hunt";
+    child.followParentId = player.id;
+    try {
+      entity.triggerEvent("aneis:enable_hunter");
+    } catch {}
+    updateChildRecord(child);
+    player.sendMessage(`§d[${child.name}] §6Tarefa Caçada ativada! (+1 nível de Força somado perto de mim!)`);
   } else if (act === "guardian") {
     child.mode = "guardian";
     child.followParentId = player.id;
@@ -857,7 +942,7 @@ export async function openChildMenu(player, entity, heldFoodItem = null, consume
       entity.triggerEvent("aneis:enable_guardian");
     } catch {}
     updateChildRecord(child);
-    player.sendMessage(`§d[${child.name}] §cModo Guardião ativado!`);
+    player.sendMessage(`§d[${child.name}] §cModo Guardião ativado! (+Resistência & +Vida somados perto de mim!)`);
   } else if (act === "send_home") {
     teleportChildHome(entity, child, player);
   }
@@ -998,27 +1083,33 @@ function checkChildGrowth(entity, child) {
   } else if (child.stage === "child" && child.growthTicks >= CONFIG.CHILD_GROW_TO_YOUTH_TICKS) {
     child.stage = "youth";
     child.growthTicks = 0;
-    const love = typeof child.loveScore === "number" ? child.loveScore : CONFIG.CHILD_INITIAL_LOVE;
-    if (love >= CONFIG.CHILD_LOVE_CARING_THRESHOLD) {
-      child.personality = "caring";
-    } else {
+    const aff = getChildAffinity(child);
+    if (aff === "hate") {
       child.personality = "rebellious";
       child.mode = "stay";
       try {
         entity.triggerEvent("aneis:enable_passive");
       } catch {}
+    } else if (aff === "love") {
+      child.personality = "caring";
+    } else {
+      child.personality = "neutral";
     }
     try {
       entity.triggerEvent("aneis:grow_youth");
     } catch {}
     updateChildNameTag(entity, child);
-    if (child.personality === "caring") {
+    if (aff === "love") {
       world.sendMessage(
-        `§d✨ §e${child.name} §acresceu cercado(a) de carinho e se tornou um(a) §aJovem Carinhoso(a)§a! (32 HP, Modo Guardião desbloqueado!)`
+        `§d✨ §e${child.name} §acresceu cercado(a) de amor e se tornou um(a) §dJovem Amoroso(a)§a! (32 HP, Buffs junto aos pais, Caçar, Minerar e Guardião!)`
+      );
+    } else if (aff === "hate") {
+      world.sendMessage(
+        `§c⚡ §e${child.name} §ccresceu odiando o descuido dos pais e se tornou um(a) §cJovem Revoltado(a)§c! Ele(a) foge, recusa ordens e pode quebrar a casa!`
       );
     } else {
       world.sendMessage(
-        `§c⚡ §e${child.name} §ccresceu sentindo falta de cuidado e se tornou um(a) §cJovem Revoltado(a)§c! Ele(a) não obedece mais os pais até ser reconquistado(a) com carinho.`
+        `§e✨ §f${child.name} §ecresceu e agora é um(a) §6Jovem Aventureiro(a)§e! (32 HP, Caçar, Minerar e Guardião desbloqueados! Continue cuidando para alcançar 70+ de Amor!)`
       );
     }
   }
@@ -1368,10 +1459,42 @@ export function tickChildren(players) {
     }
 
     // 4) Seguir Pai/Mãe (nunca segue se Bebê estiver no Berço ou se Jovem Revoltado!)
+    const affinity = getChildAffinity(child);
+    const isHating = child.stage === "youth" && affinity === "hate";
+    const isLoving = child.stage === "youth" && affinity === "love";
+
+    // Buffs próprios no Filho que AMA os pais quando está perto deles!
+    if (isLoving && targetParent && entity.dimension.id === targetParent.dimension.id) {
+      const dx = targetParent.location.x - entity.location.x;
+      const dz = targetParent.location.z - entity.location.z;
+      if (dx * dx + dz * dz <= CONFIG.PARENTING_BUFF_RANGE * CONFIG.PARENTING_BUFF_RANGE) {
+        try {
+          entity.addEffect("strength", 80, { amplifier: 0, showParticles: false });
+          entity.addEffect("resistance", 80, { amplifier: 0, showParticles: false });
+          entity.addEffect("regeneration", 80, { amplifier: 0, showParticles: false });
+        } catch {}
+      }
+    }
+
+    // Filho que ODEIA os pais: foge deles quando se aproximam + destrói blocos da casa!
+    if (isHating) {
+      fleeFromParentsIfHating(entity, parents);
+      runVandalismBehavior(entity, child, parents, now);
+    }
+
+    // Presentes para AMBOS os pais baseados no nível de Amor (Ama = flores/comida/minério | Odeia = terra/graveto)
+    if (child.stage === "youth" && parents.length > 0 && (isLoving || isHating)) {
+      tryGiveGiftToParents(entity, child, parents, isLoving, now);
+    }
+
     const canFollow =
-      !isRebellious &&
+      !isHating &&
       !(child.stage === "baby" && child.inCradle) &&
-      (child.mode === "follow" || child.mode === "helper" || child.mode === "guardian");
+      (child.mode === "follow" ||
+        child.mode === "helper" ||
+        child.mode === "mine" ||
+        child.mode === "hunt" ||
+        child.mode === "guardian");
 
     if (targetParent && canFollow) {
       if (entity.dimension.id !== targetParent.dimension.id) {
@@ -1398,46 +1521,241 @@ export function tickChildren(players) {
             );
           } catch {}
         }
+
+        // Fazer tarefas junto com os pais dá +1 Amor a cada ~3 minutos!
+        if (
+          dist <= CONFIG.PARENTING_BUFF_RANGE &&
+          (child.mode === "hunt" || child.mode === "mine" || child.mode === "helper" || child.mode === "guardian")
+        ) {
+          const nextBond = activityBondCooldowns.get(child.id) || 0;
+          if (now >= nextBond) {
+            activityBondCooldowns.set(child.id, now + 180 * 20);
+            adjustChildLove(child, 1, entity);
+            updateChildRecord(child);
+          }
+        }
       }
     }
 
-    // 5) Modo Ajudante (bloqueado se Revoltado!)
-    if (!isRebellious && child.mode === "helper" && (child.stage === "child" || child.stage === "youth")) {
-      runHelperBehavior(entity);
+    // 5) Tarefas do Dia a Dia (funcionam COM ou SEM os pais por perto!)
+    if (!isHating && (child.stage === "child" || child.stage === "youth")) {
+      if (child.mode === "helper" || child.mode === "hunt") {
+        runHelperBehavior(entity);
+      }
+      if (child.mode === "mine") {
+        runMiningBehavior(entity);
+      }
     }
 
-    // 6) Diálogos Contextuais (Carinhoso vs. Revoltado)
+    // 6) Diálogos Contextuais (interage com AMBOS os pais!)
     const nextTalk = dialogueCooldowns.get(child.id) || 0;
-    if (
-      child.configured &&
-      targetParent &&
-      now >= nextTalk &&
-      entity.dimension.id === targetParent.dimension.id
-    ) {
-      const dx = targetParent.location.x - entity.location.x;
-      const dz = targetParent.location.z - entity.location.z;
-      if (dx * dx + dz * dz <= 144) {
+    if (child.configured && parents.length > 0 && now >= nextTalk) {
+      const nearbyParents = parents.filter((p) => {
+        if (p.dimension.id !== entity.dimension.id) return false;
+        const dx = p.location.x - entity.location.x;
+        const dz = p.location.z - entity.location.z;
+        return dx * dx + dz * dz <= 144;
+      });
+      if (nearbyParents.length > 0) {
+        const chosenParent = nearbyParents[Math.floor(Math.random() * nearbyParents.length)];
         dialogueCooldowns.set(child.id, now + 45 * 20);
         try {
-          if (isRebellious) {
-            targetParent.sendMessage(`§c[${child.name}]: §7${randomRebelliousLine()}`);
+          if (isHating) {
+            chosenParent.sendMessage(`§c[${child.name}]: §7${randomRebelliousLine()}`);
           } else {
-            const pHealth = targetParent.getComponent("minecraft:health");
+            const pHealth = chosenParent.getComponent("minecraft:health");
             if (pHealth && pHealth.currentValue < pHealth.effectiveMax / 2 && child.stage !== "baby") {
-              targetParent.addEffect("regeneration", 80, { amplifier: 0, showParticles: false });
-              targetParent.sendMessage(
-                `§d[${child.name}]: §fCuidado, ${targetParent.name}! Toma um pouco de energia! ❤`
+              chosenParent.addEffect("regeneration", 80, { amplifier: 0, showParticles: false });
+              chosenParent.sendMessage(
+                `§d[${child.name}]: §fCuidado, ${chosenParent.name}! Toma um pouco de energia! ❤`
+              );
+            } else if (isLoving) {
+              chosenParent.sendMessage(
+                `§d[${child.name}]: §fAdoro passar o tempo com você, ${chosenParent.name}! ❤`
               );
             } else if (isNight) {
-              targetParent.sendMessage(`§d[${child.name}]: §7Está ficando escuro... fique perto de mim!`);
+              chosenParent.sendMessage(`§d[${child.name}]: §7Está ficando escuro... fique perto de mim!`);
             } else if (child.stage === "baby") {
-              targetParent.sendMessage(`§d[${child.name}]: §f*risadinha* Me dê comida e carinho para eu crescer forte!`);
+              chosenParent.sendMessage(`§d[${child.name}]: §f*risadinha* Me dê comida e carinho para eu crescer forte!`);
             }
           }
         } catch {}
       }
     }
   }
+}
+
+// ===== Mineração, Vandalismo, Fuga dos Pais, Presentes e Buffs de Paternidade =====
+
+const MINEABLE_ORES = {
+  "minecraft:coal_ore": "minecraft:coal",
+  "minecraft:deepslate_coal_ore": "minecraft:coal",
+  "minecraft:iron_ore": "minecraft:raw_iron",
+  "minecraft:deepslate_iron_ore": "minecraft:raw_iron",
+  "minecraft:copper_ore": "minecraft:raw_copper",
+  "minecraft:deepslate_copper_ore": "minecraft:raw_copper",
+  "minecraft:gold_ore": "minecraft:raw_gold",
+  "minecraft:deepslate_gold_ore": "minecraft:raw_gold",
+  "minecraft:redstone_ore": "minecraft:redstone",
+  "minecraft:deepslate_redstone_ore": "minecraft:redstone",
+  "minecraft:lapis_ore": "minecraft:lapis_lazuli",
+  "minecraft:deepslate_lapis_ore": "minecraft:lapis_lazuli",
+};
+
+function runMiningBehavior(entity) {
+  try {
+    const inv = entity.getComponent("minecraft:inventory");
+    if (!inv || !inv.container) return;
+    const cx = Math.floor(entity.location.x);
+    const cy = Math.floor(entity.location.y);
+    const cz = Math.floor(entity.location.z);
+    for (let dx = -2; dx <= 2; dx++) {
+      for (let dy = 0; dy <= 2; dy++) {
+        for (let dz = -2; dz <= 2; dz++) {
+          const b = entity.dimension.getBlock({ x: cx + dx, y: cy + dy, z: cz + dz });
+          if (!b) continue;
+          const dropId = MINEABLE_ORES[b.typeId];
+          if (dropId) {
+            b.setType("minecraft:air");
+            inv.container.addItem(new ItemStack(dropId, 1));
+            return;
+          }
+        }
+      }
+    }
+  } catch {}
+}
+
+function fleeFromParentsIfHating(entity, parents) {
+  for (const p of parents) {
+    if (p.dimension.id !== entity.dimension.id) continue;
+    const dx = entity.location.x - p.location.x;
+    const dz = entity.location.z - p.location.z;
+    const dist = Math.sqrt(dx * dx + dz * dz);
+    if (dist < 6 && dist > 0.1) {
+      try {
+        entity.applyKnockback(dx / dist, dz / dist, 1.1, 0.25);
+      } catch {}
+      break;
+    }
+  }
+}
+
+function runVandalismBehavior(entity, child, parents, now) {
+  const nextV = vandalismCooldowns.get(child.id) || 0;
+  if (now < nextV) return;
+  vandalismCooldowns.set(child.id, now + 50 * 20); // a cada ~50s
+
+  const cx = Math.floor(entity.location.x);
+  const cy = Math.floor(entity.location.y);
+  const cz = Math.floor(entity.location.z);
+  for (let dx = -2; dx <= 2; dx++) {
+    for (let dy = 0; dy <= 2; dy++) {
+      for (let dz = -2; dz <= 2; dz++) {
+        try {
+          const b = entity.dimension.getBlock({ x: cx + dx, y: cy + dy, z: cz + dz });
+          if (!b || !VANDALISM_BLOCKS.has(b.typeId)) continue;
+          b.setType("minecraft:air");
+          for (const p of parents) {
+            try {
+              p.playSound("random.glass");
+              p.sendMessage(`§c⚠ [${child.name}] quebrou um bloco da casa de raiva!`);
+            } catch {}
+          }
+          return;
+        } catch {}
+      }
+    }
+  }
+}
+
+function tryGiveGiftToParents(entity, child, parents, isLoving, now) {
+  const nextG = giftToParentCooldowns.get(child.id) || 0;
+  if (now < nextG) return;
+
+  const nearby = parents.filter((p) => {
+    if (p.dimension.id !== entity.dimension.id) return false;
+    const dx = p.location.x - entity.location.x;
+    const dz = p.location.z - entity.location.z;
+    return dx * dx + dz * dz <= 100;
+  });
+  if (nearby.length === 0) return;
+
+  giftToParentCooldowns.set(child.id, now + 90 * 20); // a cada 90s
+  const target = nearby[Math.floor(Math.random() * nearby.length)];
+  const pool = isLoving ? LOVE_GIFT_ITEMS : HATE_GIFT_ITEMS;
+  const pick = pool[Math.floor(Math.random() * pool.length)];
+
+  try {
+    entity.dimension.spawnItem(new ItemStack(pick.id, 1), target.location);
+    if (isLoving) {
+      target.playSound("random.orb");
+      target.sendMessage(
+        `§d🎁 [${child.name}]: §aTrouxe ${pick.name} pra você, ${target.name}! Te amo! ❤`
+      );
+    } else {
+      target.sendMessage(
+        `§c💩 [${child.name}]: §7Toma ${pick.name} aí, ${target.name}. Combina com você.`
+      );
+    }
+  } catch {}
+}
+
+// ===== Buffs de Paternidade/Maternidade (SOMAM aos buffs do anel!) =====
+
+export function getParentingBonusesForPlayer(player, rel) {
+  const bonus = {
+    strengthAdd: 0,
+    healthBoostAdd: 0,
+    speedAdd: 0,
+    resistanceAdd: 0,
+    hasteAmp: -1,
+    nightVision: false,
+    regenAmp: -1,
+    activeLabels: [],
+  };
+  if (!rel) return bonus;
+
+  const children = getCoupleChildren(rel.coupleId);
+  if (children.length === 0) return bonus;
+
+  const rangeSq = CONFIG.PARENTING_BUFF_RANGE * CONFIG.PARENTING_BUFF_RANGE;
+
+  for (const child of children) {
+    if (child.stage === "baby") continue;
+    const aff = getChildAffinity(child);
+    if (aff === "hate") continue; // Filhos que odeiam não dão buff aos pais!
+
+    const entity = findChildEntity(child);
+    if (!entity || !entity.isValid() || entity.dimension.id !== player.dimension.id) continue;
+
+    const dx = entity.location.x - player.location.x;
+    const dz = entity.location.z - player.location.z;
+    if (dx * dx + dz * dz > rangeSq) continue;
+
+    if (child.mode === "hunt") {
+      bonus.strengthAdd += 1;
+      bonus.activeLabels.push(`Caça (${child.name})`);
+    } else if (child.mode === "mine") {
+      bonus.hasteAmp = Math.max(bonus.hasteAmp, 1);
+      bonus.nightVision = true;
+      bonus.activeLabels.push(`Mineração (${child.name})`);
+    } else if (child.mode === "helper") {
+      bonus.speedAdd += 1;
+      bonus.regenAmp = Math.max(bonus.regenAmp, 0);
+      bonus.activeLabels.push(`Colheita (${child.name})`);
+    } else if (child.mode === "guardian") {
+      bonus.resistanceAdd += 1;
+      bonus.healthBoostAdd += 1;
+      bonus.activeLabels.push(`Guardião (${child.name})`);
+    } else if (child.mode === "follow" && aff === "love") {
+      bonus.speedAdd += 1;
+      bonus.regenAmp = Math.max(bonus.regenAmp, 0);
+      bonus.activeLabels.push(`Amor (${child.name})`);
+    }
+  }
+
+  return bonus;
 }
 
 // ===== Entrega de Brinquedos (Bebê/Criança) e Itens Jovens =====

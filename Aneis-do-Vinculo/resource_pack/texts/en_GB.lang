@@ -63,3 +63,6 @@ entity.aneis:filho_casal.name=Couple's Child
 item.aneis:boneco_teste=Test Dummy Partner (Creative)
 item.aneis:boneco_teste.name=Test Dummy Partner (Creative)
 entity.aneis:boneco_teste_ent.name=Test Partner
+
+item.aneis:espada_filho_prodigo=Prodigal Son's Sword
+item.aneis:espada_filho_prodigo.name=Prodigal Son's Sword

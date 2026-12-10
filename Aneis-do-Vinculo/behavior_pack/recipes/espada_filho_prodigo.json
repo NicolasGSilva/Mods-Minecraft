@@ -1,0 +1,26 @@
+{
+  "format_version": "1.20.41",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "aneis:recipe_espada_filho_prodigo"
+    },
+    "tags": ["crafting_table"],
+    "pattern": [
+      " E ",
+      " E ",
+      " B "
+    ],
+    "key": {
+      "E": { "item": "minecraft:ender_eye" },
+      "B": { "item": "minecraft:blaze_rod" }
+    },
+    "unlock": [
+      { "item": "minecraft:ender_eye" },
+      { "item": "minecraft:blaze_rod" }
+    ],
+    "result": {
+      "item": "aneis:espada_filho_prodigo",
+      "count": 1
+    }
+  }
+}

@@ -1,8 +1,17 @@
-# Anéis do Vínculo — Add-On para Minecraft Bedrock (v2.1.0)
+# Anéis do Vínculo — Add-On para Minecraft Bedrock (v2.2.0)
 
 Add-On completo de **Relacionamento, Cooperação e Família** para **Minecraft Bedrock Edition 1.21+** usando Script API estável (`@minecraft/server 1.14.0` e `@minecraft/server-ui 1.3.0`), **sem necessidade de ativar Beta APIs**.
 
 > **Download pronto para jogar:** [`AneisDoVinculo.mcaddon`](./AneisDoVinculo.mcaddon)
+
+### Novidades da `v2.2.0`
+- **Amor Dinâmico (mesmo após Jovem) e Mais Desafiador:** Começa em `30/100`; exige dedicação real para chegar a `70+` (**Ama os Pais**). Se cair para `0–29`, o filho passa a **Odiar** os pais mesmo já sendo Jovem!
+- **Personalidade Viva com Ambos os Pais:**
+  - **Ama (`70–100`):** dá presentes bons (flores, carne assada, maçã, ferro, ouro), interage com ambos os pais e ganha **Força I + Resistência I + Regeneração I** perto deles!
+  - **Odeia (`0–29`):** recusa pedidos, manda mensagens desagradáveis, dá terra/graveto/carne podre, **foge dos pais** e **quebra blocos decorativos da casa de raiva**!
+- **Tarefas do Dia a Dia (com ou sem os pais):** **Caçar**, **Minerar** (quebra minérios próximos e guarda na mochila), **Colher** e **Guardião**.
+- **Buffs de Paternidade/Maternidade SOMÁVEIS:** Fazer atividades a até 24 blocos do filho soma bônus direto aos buffs do anel do cônjuge (**Caçar** `+1 Força`, **Minerar** `Pressa II + Visão Noturna`, **Colher** `+1 Velocidade + Regeneração I`, **Guardião** `+1 Resistência + +2 Corações`).
+- **Espada do Filho Pródigo (`aneis:espada_filho_prodigo`):** 2 Olhos de Ender + 1 Vara de Blaze — causa **10 de dano** na mão do Filho e apenas **2 de dano** na mão de jogadores!
 
 ### Novidades da `v2.1.0`
 - **Correção Multiplayer / Outros Mods:** Removida dependência circular no Resource Pack (`RP → BP`) que fazia texturas e nomes ficarem invisíveis/bugados em alguns clientes, padronizado `minecraft:icon` para `1.21.10` e adicionados fallbacks `pt_PT` e `en_GB`.
@@ -146,4 +155,5 @@ Add-On completo de **Relacionamento, Cooperação e Família** para **Minecraft 
 /give @s aneis:violao_madeira
 /give @s aneis:diario_aventuras
 /give @s aneis:medalhao_heroi
+/give @s aneis:espada_filho_prodigo
 ```
