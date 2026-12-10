@@ -4,8 +4,7 @@
     "description": {
       "identifier": "saintcraft:aquario_divina_chestplate",
       "menu_category": {
-        "category": "equipment",
-        "group": "itemGroup.name.chestplate"
+        "category": "equipment"
       }
     },
     "components": {

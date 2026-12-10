@@ -4,8 +4,7 @@
     "description": {
       "identifier": "saintcraft:andromeda_helmet",
       "menu_category": {
-        "category": "equipment",
-        "group": "itemGroup.name.helmet"
+        "category": "equipment"
       }
     },
     "components": {
@@ -29,8 +28,7 @@
         "value": 14,
         "slot": "armor_head"
       },
-      "minecraft:rarity": "rare",
-      "minecraft:glint": false
+      "minecraft:rarity": "rare"
     }
   }
 }

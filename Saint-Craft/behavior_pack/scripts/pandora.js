@@ -1,5 +1,5 @@
 // Saint Craft v0.1.0 - 3D Pandora Boxes (Equip, Store & Slow Durability Repair)
-import { world, EquipmentSlot, ItemStack, GameMode } from "@minecraft/server";
+import { world, system, EquipmentSlot, ItemStack, GameMode } from "@minecraft/server";
 import { ARMOR_SLOTS, CONSTELLATIONS, PANDORA_REPAIR_PER_TICK, SENSE_THRESHOLDS } from "./config.js";
 import { getArmorRegistry, saveArmorRegistry, getPlayerData } from "./storage.js";
 import { getEquippedClothInfo, giveItemSafe, deactivateDivineCloth } from "./cosmo.js";
@@ -23,34 +23,40 @@ export function parsePandoraEntity(typeId) {
   return CONSTELLATIONS[cid] ? cid : null;
 }
 
-// Place 3D Pandora Box on the ground
+// Place 3D Pandora Box on the ground (must use system.run inside beforeEvents!)
 export function handlePandoraUseOn(ev) {
   const player = ev.source;
   const item = ev.itemStack;
   const cid = parsePandoraItem(item?.typeId);
-  if (!cid || !player) return;
+  if (!cid || !player || !ev.block) return;
 
   ev.cancel = true;
-  const block = ev.block;
-  const spawnLoc = { x: block.location.x + 0.5, y: block.location.y + 1.0, z: block.location.z + 0.5 };
+  const dim = player.dimension;
+  const loc = ev.block.location;
+  const spawnLoc = { x: loc.x + 0.5, y: loc.y + 1.0, z: loc.z + 0.5 };
+  const slotIdx = player.selectedSlotIndex;
 
-  try {
-    const ent = player.dimension.spawnEntity(`saintcraft:pandora_${cid}_ent`, spawnLoc);
-    ent.nameTag = `${CONSTELLATIONS[cid].color}Urna de ${CONSTELLATIONS[cid].name}`;
-    ent.setDynamicProperty("sc_owner_id", player.id);
-    ent.setDynamicProperty("sc_cloth_id", cid);
-    ent.setDynamicProperty("sc_inside", true); // Cloth starts inside the Pandora Box
+  system.run(() => {
+    try {
+      const ent = dim.spawnEntity(`saintcraft:pandora_${cid}_ent`, spawnLoc);
+      ent.nameTag = `${CONSTELLATIONS[cid].color}Urna de ${CONSTELLATIONS[cid].name}`;
+      ent.setDynamicProperty("sc_owner_id", player.id);
+      ent.setDynamicProperty("sc_cloth_id", cid);
+      ent.setDynamicProperty("sc_inside", true);
 
-    // Consume item in Survival
-    if (player.getGameMode() !== GameMode.creative) {
-      const inv = player.getComponent("minecraft:inventory")?.container;
-      if (inv) inv.setItem(player.selectedSlotIndex, undefined);
+      if (player.getGameMode() !== GameMode.creative) {
+        const inv = player.getComponent("minecraft:inventory")?.container;
+        const cur = inv?.getItem(slotIdx);
+        if (cur && cur.typeId === `saintcraft:pandora_${cid}`) {
+          inv.setItem(slotIdx, undefined);
+        }
+      }
+      dim.playSound("block.anvil.place", spawnLoc, { volume: 0.7, pitch: 1.4 });
+      player.sendMessage(`${CONSTELLATIONS[cid].color}[Caixa de Pandora] §7Interaja para vestir/guardar a Armadura de ${CONSTELLATIONS[cid].name} (agache + interaja para recolher).`);
+    } catch {
+      player.sendMessage("§cNão foi possível posicionar a Caixa de Pandora aqui.");
     }
-    player.dimension.playSound("block.anvil.place", spawnLoc, { volume: 0.7, pitch: 1.4 });
-    player.sendMessage(`${CONSTELLATIONS[cid].color}[Caixa de Pandora] §7Interaja para vestir/guardar a Armadura de ${CONSTELLATIONS[cid].name} (agache + interaja para recolher a urna).`);
-  } catch (e) {
-    player.sendMessage("§cNão foi possível posicionar a Caixa de Pandora aqui.");
-  }
+  });
 }
 
 // Interact with 3D Pandora Box entity

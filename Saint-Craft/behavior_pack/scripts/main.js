@@ -72,14 +72,21 @@ system.afterEvents.scriptEventReceive.subscribe((ev) => {
   else if (ev.id === "saintcraft:build") startSanctuaryBuild(true);
 });
 
-// Auto-build Sanctuary at (0, 0) once a player spawns into the world
+// Auto-build Sanctuary at (0, 0) on initial spawn or 5s after world boot
 world.afterEvents.playerSpawn.subscribe((ev) => {
   if (!ev.initialSpawn) return;
   const st = getSanctuaryState();
   if (!st.built && !st.building) {
-    system.runTimeout(() => startSanctuaryBuild(false), 60);
+    system.runTimeout(() => startSanctuaryBuild(false), 40);
   }
 });
+
+system.runTimeout(() => {
+  const st = getSanctuaryState();
+  if (!st.built && !st.building && world.getAllPlayers().length > 0) {
+    startSanctuaryBuild(false);
+  }
+}, 100);
 
 // --- Periodic Loops ---
 // 1. Every 1 second (20 ticks): Cosmo regen, Sense buffs, Weight X, Divine drain, Sanctuary rules

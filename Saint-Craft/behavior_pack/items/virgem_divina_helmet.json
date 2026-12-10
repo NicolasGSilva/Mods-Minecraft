@@ -4,8 +4,7 @@
     "description": {
       "identifier": "saintcraft:virgem_divina_helmet",
       "menu_category": {
-        "category": "equipment",
-        "group": "itemGroup.name.helmet"
+        "category": "equipment"
       }
     },
     "components": {

@@ -121,58 +121,76 @@ export function startSanctuaryBuild(force = false) {
   if ((state.built || state.building) && !force) return;
 
   const overworld = world.getDimension("overworld");
-  let baseY = state.baseY || 70;
-  // Detect surface height around (0, 0) if loaded
+  let baseY = state.baseY || 72;
+
+  // Ensure chunks at (0,0)..(0,-310) are force-loaded while building!
   try {
-    for (let y = 120; y >= 55; y--) {
-      const b = overworld.getBlock({ x: 0, y, z: 0 });
-      if (b && b.typeId !== "minecraft:air" && b.typeId !== "minecraft:water") {
-        baseY = Math.max(63, Math.min(95, y));
-        break;
-      }
-    }
+    overworld.runCommand("tickingarea remove sc_sanc_a");
+    overworld.runCommand("tickingarea remove sc_sanc_b");
+    overworld.runCommand("tickingarea remove sc_sanc_c");
+  } catch {}
+  try {
+    overworld.runCommand("tickingarea add -32 0 -100 32 0 24 sc_sanc_a true");
+    overworld.runCommand("tickingarea add -32 0 -220 32 0 -101 sc_sanc_b true");
+    overworld.runCommand("tickingarea add -32 0 -330 32 0 -221 sc_sanc_c true");
   } catch {}
 
-  state.baseY = baseY;
   state.building = true;
   state.built = false;
   saveSanctuaryState(state);
 
-  buildQueue = [];
+  world.sendMessage("§6§l✦ O Santuário e as 12 Casas do Zodíaco estão sendo erguidos em (0, 0)...");
 
-  // 1. Entrance Plaza at (0, baseY, 0)
-  queueFill(-12, baseY - 6, -12, 12, baseY, 12, "minecraft:stone_bricks");
-  queueFill(-10, baseY, -10, 10, baseY, 10, "minecraft:smooth_quartz");
-  queueFill(-3, baseY, -3, 3, baseY, 3, "minecraft:gold_block");
-  queueFill(-12, baseY + 1, -12, 12, baseY + 12, 12, "minecraft:air");
-  // Entrance twin columns
-  for (const x of [-8, 8]) {
-    queueFill(x, baseY + 1, 8, x, baseY + 9, 8, "minecraft:quartz_pillar");
-    queueFill(x, baseY + 10, 8, x, baseY + 10, 8, "minecraft:gold_block");
-  }
-  queueFill(-8, baseY + 10, 8, 8, baseY + 11, 8, "minecraft:smooth_quartz");
+  // Wait 20 ticks for tickingareas to load chunks before detecting surface Y and filling!
+  system.runTimeout(() => {
+    try {
+      for (let y = 125; y >= 58; y--) {
+        const b = overworld.getBlock({ x: 0, y, z: 0 });
+        if (b && b.typeId !== "minecraft:air" && b.typeId !== "minecraft:water") {
+          baseY = Math.max(64, Math.min(95, y));
+          break;
+        }
+      }
+    } catch {}
 
-  // 2. Clock of Fire
-  enqueueClockOfFire(baseY);
+    const stNow = getSanctuaryState();
+    stNow.baseY = baseY;
+    saveSanctuaryState(stNow);
 
-  // 3. Staircase from Entrance to House 1
-  const h1 = getHouseCenter(1, baseY);
-  enqueueStaircase(-10, baseY, h1.z + 7, h1.y);
+    buildQueue = [];
 
-  // 4. All 12 Houses + Connecting Staircases
-  for (let h = 1; h <= 12; h++) {
-    const c = getHouseCenter(h, baseY);
-    enqueueTemple(c.x, c.y, c.z, false);
-    const next = getHouseCenter(h + 1, baseY);
-    enqueueStaircase(c.z - 8, c.y, next.z + (h === 12 ? 9 : 7), next.y);
-  }
+    // 1. Entrance Plaza at (0, baseY, 0)
+    queueFill(-12, baseY - 6, -12, 12, baseY, 12, "minecraft:stone_bricks");
+    queueFill(-10, baseY, -10, 10, baseY, 10, "minecraft:smooth_quartz");
+    queueFill(-3, baseY, -3, 3, baseY, 3, "minecraft:gold_block");
+    queueFill(-12, baseY + 1, -12, 12, baseY + 12, 12, "minecraft:air");
+    for (const x of [-8, 8]) {
+      queueFill(x, baseY + 1, 8, x, baseY + 9, 8, "minecraft:quartz_pillar");
+      queueFill(x, baseY + 10, 8, x, baseY + 10, 8, "minecraft:gold_block");
+    }
+    queueFill(-8, baseY + 10, 8, 8, baseY + 11, 8, "minecraft:smooth_quartz");
 
-  // 5. Pope's Hall (Salão do Mestre) at Summit (13)
-  const pope = getHouseCenter(13, baseY);
-  enqueueTemple(pope.x, pope.y, pope.z, true);
+    // 2. Clock of Fire
+    enqueueClockOfFire(baseY);
 
-  world.sendMessage(`§6§l✦ O Santuário e as 12 Casas do Zodíaco estão se erguendo em (0, ${baseY}, 0)...`);
-  processBuildQueue();
+    // 3. Staircase from Entrance to House 1
+    const h1 = getHouseCenter(1, baseY);
+    enqueueStaircase(-10, baseY, h1.z + 7, h1.y);
+
+    // 4. All 12 Houses + Connecting Staircases
+    for (let h = 1; h <= 12; h++) {
+      const c = getHouseCenter(h, baseY);
+      enqueueTemple(c.x, c.y, c.z, false);
+      const next = getHouseCenter(h + 1, baseY);
+      enqueueStaircase(c.z - 8, c.y, next.z + (h === 12 ? 9 : 7), next.y);
+    }
+
+    // 5. Pope's Hall (Salão do Mestre) at Summit (13)
+    const pope = getHouseCenter(13, baseY);
+    enqueueTemple(pope.x, pope.y, pope.z, true);
+
+    processBuildQueue();
+  }, 25);
 }
 
 function processBuildQueue() {
@@ -180,47 +198,38 @@ function processBuildQueue() {
   isRunningQueue = true;
 
   const overworld = world.getDimension("overworld");
-  let currentJob = null;
-  let curX = 0, curY = 0, curZ = 0;
 
   const runner = system.runInterval(() => {
-    let ops = 0;
-    const MAX_OPS_PER_TICK = 450;
+    // Execute up to 12 native /fill commands per tick (super fast & clean!)
+    let batch = 0;
+    while (batch < 12 && buildQueue.length > 0) {
+      const job = buildQueue.shift();
+      const bid = job.blockId.replace("minecraft:", "");
+      try {
+        overworld.runCommand(
+          `fill ${Math.floor(job.minX)} ${Math.floor(job.minY)} ${Math.floor(job.minZ)} ${Math.floor(job.maxX)} ${Math.floor(job.maxY)} ${Math.floor(job.maxZ)} ${bid}`
+        );
+      } catch {}
+      batch++;
+    }
 
-    while (ops < MAX_OPS_PER_TICK) {
-      if (!currentJob) {
-        if (buildQueue.length === 0) {
-          system.clearRun(runner);
-          isRunningQueue = false;
-          const st = getSanctuaryState();
-          st.built = true;
-          st.building = false;
-          saveSanctuaryState(st);
-          spawnSanctuaryNPCs();
-          world.sendMessage(`§6§l✦ AS 12 CASAS DO ZODÍACO FORAM ERGUIDAS EM (0, ${st.baseY}, 0)! O Guarda do Santuário aguarda na entrada.`);
-          return;
-        }
-        currentJob = buildQueue.shift();
-        curX = currentJob.minX;
-        curY = currentJob.minY;
-        curZ = currentJob.minZ;
-      }
-
-      safeSetBlock(overworld, curX, curY, curZ, currentJob.blockId);
-      ops++;
-
-      curX++;
-      if (curX > currentJob.maxX) {
-        curX = currentJob.minX;
-        curZ++;
-        if (curZ > currentJob.maxZ) {
-          curZ = currentJob.minZ;
-          curY++;
-          if (curY > currentJob.maxY) {
-            currentJob = null;
-          }
-        }
-      }
+    if (buildQueue.length === 0) {
+      system.clearRun(runner);
+      isRunningQueue = false;
+      const st = getSanctuaryState();
+      st.built = true;
+      st.building = false;
+      saveSanctuaryState(st);
+      spawnSanctuaryNPCs();
+      // Remove temporary tickingareas after NPCs spawn
+      system.runTimeout(() => {
+        try {
+          overworld.runCommand("tickingarea remove sc_sanc_a");
+          overworld.runCommand("tickingarea remove sc_sanc_b");
+          overworld.runCommand("tickingarea remove sc_sanc_c");
+        } catch {}
+      }, 40);
+      world.sendMessage(`§6§l✦ AS 12 CASAS DO ZODÍACO FORAM ERGUIDAS EM (0, ${st.baseY}, 0)! O Guarda do Santuário aguarda na entrada.`);
     }
   }, 1);
 }

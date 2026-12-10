@@ -4,8 +4,7 @@
     "description": {
       "identifier": "saintcraft:fenix_boots",
       "menu_category": {
-        "category": "equipment",
-        "group": "itemGroup.name.boots"
+        "category": "equipment"
       }
     },
     "components": {
@@ -29,8 +28,7 @@
         "value": 14,
         "slot": "armor_feet"
       },
-      "minecraft:rarity": "rare",
-      "minecraft:glint": false
+      "minecraft:rarity": "rare"
     }
   }
 }

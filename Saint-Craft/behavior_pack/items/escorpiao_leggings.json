@@ -4,8 +4,7 @@
     "description": {
       "identifier": "saintcraft:escorpiao_leggings",
       "menu_category": {
-        "category": "equipment",
-        "group": "itemGroup.name.leggings"
+        "category": "equipment"
       }
     },
     "components": {
@@ -29,8 +28,7 @@
         "value": 20,
         "slot": "armor_legs"
       },
-      "minecraft:rarity": "epic",
-      "minecraft:glint": false
+      "minecraft:rarity": "epic"
     }
   }
 }

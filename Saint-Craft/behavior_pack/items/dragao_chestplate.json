@@ -4,8 +4,7 @@
     "description": {
       "identifier": "saintcraft:dragao_chestplate",
       "menu_category": {
-        "category": "equipment",
-        "group": "itemGroup.name.chestplate"
+        "category": "equipment"
       }
     },
     "components": {
@@ -29,8 +28,7 @@
         "value": 14,
         "slot": "armor_torso"
       },
-      "minecraft:rarity": "rare",
-      "minecraft:glint": false
+      "minecraft:rarity": "rare"
     }
   }
 }

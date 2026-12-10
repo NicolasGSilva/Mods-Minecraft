@@ -3,7 +3,7 @@ import { world } from "@minecraft/server";
 import { ALL_BASE_CLOTHS, GOLD_IDS } from "./config.js";
 
 const KEY_ARMORS = "sc_armors_v1";
-const KEY_SANCTUARY = "sc_sanctuary_v1";
+const KEY_SANCTUARY = "sc_sanctuary_v2";
 const KEY_PLAYER_PREFIX = "sc_pl_";
 
 // --- Global Unique Armor Registry ---

@@ -1,8 +1,14 @@
-# Saint Craft — Add-On para Minecraft Bedrock (v0.1.0)
+# Saint Craft — Add-On para Minecraft Bedrock (v0.1.1)
 
 Add-On completo de **Saint Seiya (Os Cavaleiros do Zodíaco)** para **Minecraft Bedrock Edition 1.21+** usando Script API estável (`@minecraft/server 1.14.0` e `@minecraft/server-ui 1.3.0`), **sem necessidade de ativar Beta APIs**.
 
 > **Download pronto para jogar:** [`SaintCraft.mcaddon`](./SaintCraft.mcaddon)
+
+### Novidades & Correções da `v0.1.1`
+- **Redesign HD das 29 Armaduras 3D:** Texturas refeitas em **128×128** com sombreamento metálico, biselamento, gemas luminosas, capas dobradas, elmos de rosto aberto (sem tampar os olhos), asas com recorte alfa de penas/chamas/gelo e **ícones 32×32 HD**.
+- **Correção das Caixas de Pandora 3D:** Posicionamento movido para fora do modo somente-leitura (`system.run`), agora colocáveis normalmente no chão.
+- **Correção das Armaduras de Bronze no Inventário:** Categoria `equipment` limpa + remoção de `glint: false` + nomes explícitos (`Bronze` / `Ouro` / `Divina`) para busca instantânea.
+- **Correção da Geração das 12 Casas em `(0, 0)`:** Carregamento forçado de chunks via `tickingarea` temporária + comandos nativos `/fill`, garantindo que todo o Santuário, Relógio de Fogo e 12 Casas apareçam mesmo em mundos já criados.
 
 ---
 

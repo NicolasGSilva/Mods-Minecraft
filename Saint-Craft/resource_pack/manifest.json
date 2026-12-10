@@ -7,7 +7,7 @@
     "version": [
       0,
       1,
-      0
+      1
     ],
     "min_engine_version": [
       1,
@@ -17,13 +17,13 @@
   },
   "modules": [
     {
-      "description": "Saint Craft v0.1.0 - Modelos 3D, Texturas e Traduções",
+      "description": "Saint Craft v0.1.1 - Modelos 3D HD e Texturas",
       "type": "resources",
       "uuid": "7a1e8f20-4c91-4d3b-9a12-200000000002",
       "version": [
         0,
         1,
-        0
+        1
       ]
     }
   ]

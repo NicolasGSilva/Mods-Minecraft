@@ -7,7 +7,7 @@
     "version": [
       0,
       1,
-      0
+      1
     ],
     "min_engine_version": [
       1,
@@ -17,24 +17,24 @@
   },
   "modules": [
     {
-      "description": "Saint Craft v0.1.0 - Armaduras, Caixas de Pandora, NPCs e Dados",
+      "description": "Saint Craft v0.1.1 - Dados, Armaduras, Urnas e NPCs",
       "type": "data",
       "uuid": "7a1e8f20-4c91-4d3b-9a12-100000000002",
       "version": [
         0,
         1,
-        0
+        1
       ]
     },
     {
-      "description": "Saint Craft v0.1.0 - Script API (Cosmo, 12 Casas, Golpes, Duelos)",
+      "description": "Saint Craft v0.1.1 - Script API",
       "type": "script",
       "language": "javascript",
       "uuid": "7a1e8f20-4c91-4d3b-9a12-100000000003",
       "version": [
         0,
         1,
-        0
+        1
       ],
       "entry": "scripts/main.js"
     }
@@ -45,7 +45,7 @@
       "version": [
         0,
         1,
-        0
+        1
       ]
     },
     {
