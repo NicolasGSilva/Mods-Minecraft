@@ -109,7 +109,13 @@ function restoreOriginalNameTag(entity) {
 }
 
 function isValidHealthEntity(entity, cfg) {
-  if (!entity || !entity.isValid()) return false;
+  if (!entity) return false;
+  try {
+    const valid = typeof entity.isValid === "function" ? entity.isValid() : Boolean(entity.isValid);
+    if (!valid) return false;
+  } catch {
+    return false;
+  }
   if (HEALTH_BAR_IGNORED.has(entity.typeId)) return false;
   if (entity.typeId === "minecraft:player" && !cfg.healthBarShowPlayers) return false;
   try {

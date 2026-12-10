@@ -4,7 +4,7 @@
     "name": "pack.name",
     "description": "pack.description",
     "uuid": "87c24da3-dfa8-47ff-8b59-e4086df0d9de",
-    "version": [1, 0, 0],
+    "version": [1, 0, 1],
     "min_engine_version": [1, 21, 0]
   },
   "modules": [
@@ -12,14 +12,14 @@
       "description": "Dados do addon Utilidades de Sobrevivência",
       "type": "data",
       "uuid": "9e263e86-6c83-4baa-901d-cb1d1b6ccba8",
-      "version": [1, 0, 0]
+      "version": [1, 0, 1]
     },
     {
       "description": "Script API de iluminação dinâmica, offhand rápido, tree capitator, vein miner, barra de vida universal, durabilidade, colheita com foice e utilidades",
       "type": "script",
       "language": "javascript",
       "uuid": "1c1d1454-0128-4c11-9239-06547ed6caef",
-      "version": [1, 0, 0],
+      "version": [1, 0, 1],
       "entry": "scripts/main.js"
     }
   ],

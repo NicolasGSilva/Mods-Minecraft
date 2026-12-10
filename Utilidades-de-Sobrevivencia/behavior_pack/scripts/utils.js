@@ -1,4 +1,4 @@
-import { EquipmentSlot, GameMode } from "@minecraft/server";
+import { EquipmentSlot } from "@minecraft/server";
 import { MOB_NAMES_PT } from "./config.js";
 
 /**
@@ -14,7 +14,7 @@ export function randInt(min, max) {
  */
 export function isCreative(player) {
   try {
-    return player.getGameMode() === GameMode.creative;
+    return String(player.getGameMode()).toLowerCase() === "creative";
   } catch {
     return false;
   }

@@ -1,4 +1,4 @@
-# Utilidades de Sobrevivência — Add-On para Minecraft Bedrock (v1.0.0)
+# Utilidades de Sobrevivência — Add-On para Minecraft Bedrock (v1.0.1)
 
 Add-On completo de **Qualidade de Vida (QoL) e Sobrevivência Realista** para **Minecraft Bedrock Edition 1.21+** usando Script API estável (`@minecraft/server 1.14.0` e `@minecraft/server-ui 1.3.0`), **sem necessidade de ativar Beta APIs**.
 
@@ -103,12 +103,14 @@ Add-On completo de **Qualidade de Vida (QoL) e Sobrevivência Realista** para **
 
 ---
 
-## Comandos de Chat
+## Como Abrir o Menu e Comandos
 
-| Comando | Função |
+| Atalho / Comando | Função |
 | :--- | :--- |
-| `!utilidades` (ou `!us` / `!config`) | Abre o **Menu de Configurações** visual no jogo para ativar/desativar cada módulo e personalizar a barra de vida. |
-| `!offhand` (ou `!mao`) | Move/troca o item de iluminação entre a mão principal e a mão secundária. |
+| **Agachar + usar um Relógio** | Abre o **Menu de Configurações** visual no jogo (funciona no Survival **mesmo sem cheats**). |
+| `/scriptevent us:menu` | Abre o **Menu de Configurações** via comando (100% estável sem Beta APIs). |
+| `/scriptevent us:offhand` | Move/troca o item de iluminação entre a mão principal e a mão secundária. |
+| `!utilidades` / `!us` / `!offhand` | *(Opcional)* Funciona automaticamente caso o mundo esteja com Beta APIs ativado. |
 
 ---
 

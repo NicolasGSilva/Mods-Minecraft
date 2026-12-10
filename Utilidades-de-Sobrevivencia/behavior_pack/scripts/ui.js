@@ -1,5 +1,5 @@
 import { system } from "@minecraft/server";
-import { ActionFormData, ModalFormData, FormCancelationReason } from "@minecraft/server-ui";
+import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
 import { getConfig, saveConfig } from "./config.js";
 import { clearPlayerDeathMarker } from "./durability_refill.js";
 
@@ -24,7 +24,7 @@ const HEALTH_STYLE_LABELS = [
 async function showFormWithRetry(player, form, retries = 8) {
   for (let i = 0; i < retries; i++) {
     const res = await form.show(player);
-    if (res.cancelationReason !== FormCancelationReason.UserBusy) {
+    if (String(res.cancelationReason) !== "UserBusy") {
       return res;
     }
     await new Promise((resolve) => system.runTimeout(resolve, 6));
@@ -199,8 +199,8 @@ async function showGuideMenu(player) {
     "§a🌾 Colheita com Foice:",
     "§7Interaja (clique direito/toque) em plantações maduras segurando uma §efoice/enxada§7 para colher e replantar automaticamente.",
     "",
-    "§c❤ Barra de Vida & Comandos:",
-    "§7Funciona em mobs vanilla, mobs de outros mods e jogadores. Digite §e!utilidades §7ou §e!us §7no chat para abrir este menu.",
+    "§c❤ Barra de Vida & Menu:",
+    "§7Funciona em mobs vanilla, mobs de outros mods e jogadores. §eAgache + use um Relógio §7(ou digite §e/scriptevent us:menu§7) para abrir este menu.",
   ].join("\n");
 
   const form = new ActionFormData()
