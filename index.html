@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SaintForge Studio — Gerador de .bbmodel para Armaduras Minecraft Bedrock</title>
+  <meta name="description" content="Aplicativo web para criar, pré-visualizar em 3D e exportar arquivos .bbmodel válidos do Blockbench para armaduras 3D do Minecraft Bedrock Edition.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2315181f'/%3E%3Cpath d='M16 4L26 10V22L16 28L6 22V10L16 4Z' fill='none' stroke='%23efc573' stroke-width='2.2'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23efc573'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Cabeçalho Superior -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-emblem" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="24" height="24" fill="none">
+            <path d="M16 3L27 9.5V22.5L16 29L5 22.5V9.5L16 3Z" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M16 3V29M5 9.5L16 16L27 9.5" stroke="currentColor" stroke-width="1.4" opacity="0.7"/>
+            <circle cx="16" cy="16" r="2.6" fill="currentColor"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>SaintForge <span class="brand-tag">.bbmodel</span></h1>
+          <p class="brand-subtitle">Gerador de Armaduras 3D • Minecraft Bedrock &amp; Blockbench</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div id="validation-badge" class="validation-badge is-valid" role="status" aria-live="polite" title="Clique para ver detalhes da validação">
+          <span class="status-dot"></span>
+          <span id="validation-text">Estrutura válida</span>
+        </div>
+
+        <button id="btn-copy-json" class="btn btn-secondary" type="button" title="Copiar JSON completo do .bbmodel para a área de transferência">
+          <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7">
+            <rect x="7" y="7" width="10" height="10" rx="2"/>
+            <path d="M13 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/>
+          </svg>
+          <span>Copiar JSON</span>
+        </button>
+
+        <button id="btn-download-bbmodel" class="btn btn-primary" type="button" title="Gerar e baixar imediatamente o arquivo .bbmodel">
+          <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9">
+            <path d="M10 3v10m0 0l-3.5-3.5M10 13l3.5-3.5"/>
+            <path d="M4 15.5h12" stroke-linecap="round"/>
+          </svg>
+          <span>Baixar .bbmodel</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Workspace Principal em 3 Colunas -->
+    <main class="workspace">
+      <!-- COLUNA ESQUERDA: Presets & Parâmetros -->
+      <aside class="panel panel-controls" aria-label="Configurações da Armadura">
+        <div class="panel-scroll">
+
+          <!-- Seção 1: Seletor de Presets -->
+          <section class="control-section">
+            <div class="section-header">
+              <h2>Preset de Armadura</h2>
+              <div class="section-actions">
+                <button id="btn-add-preset" class="icon-btn" type="button" title="Adicionar novo preset personalizado">+ Novo</button>
+                <button id="btn-duplicate-preset" class="icon-btn" type="button" title="Duplicar preset selecionado">Duplicar</button>
+                <button id="btn-delete-preset" class="icon-btn icon-btn-danger" type="button" title="Excluir preset personalizado">Excluir</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="preset-select">Armadura ativa</label>
+              <select id="preset-select" class="input-select"></select>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="preset-name-input">Nome do preset</label>
+                <input id="preset-name-input" class="input-text" type="text" placeholder="Ex.: Áries — Armadura Divina">
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="output-filename">Arquivo de saída</label>
+              <input id="output-filename" class="input-text mono" type="text" placeholder="aries_divina.bbmodel">
+            </div>
+
+            <div class="field">
+              <label for="model-identifier">Identificador Bedrock</label>
+              <input id="model-identifier" class="input-text mono" type="text" placeholder="geometry.armor.aries_divina">
+            </div>
+          </section>
+
+          <!-- Seção 2: Textura & Acessório Traseiro -->
+          <section class="control-section">
+            <div class="section-header">
+              <h2>Formato &amp; Costas</h2>
+            </div>
+
+            <div class="field-row two-col">
+              <div class="field">
+                <label for="texture-resolution">Resolução</label>
+                <select id="texture-resolution" class="input-select">
+                  <option value="64">64 × 64 (Padrão)</option>
+                  <option value="128">128 × 128 (HD)</option>
+                  <option value="32">32 × 32 (Compacta)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="back-accessory-mode">Acessório traseiro</label>
+                <select id="back-accessory-mode" class="input-select">
+                  <option value="wings">Asas Divinas</option>
+                  <option value="cape">Capa Branca</option>
+                  <option value="both">Asas + Capa</option>
+                  <option value="none">Nenhum</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field-row two-col">
+              <div class="field">
+                <label for="horn-style">Estilo dos chifres</label>
+                <select id="horn-style" class="input-select">
+                  <option value="aries_spiral">Arco Espiral</option>
+                  <option value="royal_swept">Arco Elevado</option>
+                  <option value="minimal_crest">Diadema Curto</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="pauldron-style">Ombreiras</label>
+                <select id="pauldron-style" class="input-select">
+                  <option value="divine_layered">Divina + Chifre</option>
+                  <option value="classic_gold">Ouro Clássica</option>
+                  <option value="sleek_plate">Placas Limpas</option>
+                </select>
+              </div>
+            </div>
+          </section>
+
+          <!-- Seção 3: Paleta de Cores -->
+          <section class="control-section">
+            <div class="section-header">
+              <h2>Paleta de Cores</h2>
+              <button id="btn-reset-palette" class="icon-btn" type="button" title="Restaurar paleta do preset">Restaurar</button>
+            </div>
+
+            <div class="color-grid">
+              <label class="color-card" for="color-gold-primary">
+                <input id="color-gold-primary" type="color" value="#e8b949">
+                <div class="color-meta">
+                  <span class="color-title">Ouro Principal</span>
+                  <span id="hex-gold-primary" class="color-hex">#E8B949</span>
+                </div>
+              </label>
+
+              <label class="color-card" for="color-gold-shade">
+                <input id="color-gold-shade" type="color" value="#9d6d1b">
+                <div class="color-meta">
+                  <span class="color-title">Ouro Sombra</span>
+                  <span id="hex-gold-shade" class="color-hex">#9D6D1B</span>
+                </div>
+              </label>
+
+              <label class="color-card" for="color-secondary">
+                <input id="color-secondary" type="color" value="#3bb8c8">
+                <div class="color-meta">
+                  <span class="color-title">Detalhes &amp; Gemas</span>
+                  <span id="hex-secondary" class="color-hex">#3BB8C8</span>
+                </div>
+              </label>
+
+              <label class="color-card" for="color-undersuit">
+                <input id="color-undersuit" type="color" value="#242938">
+                <div class="color-meta">
+                  <span class="color-title">Sub-traje</span>
+                  <span id="hex-undersuit" class="color-hex">#242938</span>
+                </div>
+              </label>
+
+              <label class="color-card" for="color-back-primary">
+                <input id="color-back-primary" type="color" value="#f5e6b3">
+                <div class="color-meta">
+                  <span class="color-title">Capa / Asas</span>
+                  <span id="hex-back-primary" class="color-hex">#F5E6B3</span>
+                </div>
+              </label>
+
+              <label class="color-card" for="color-back-accent">
+                <input id="color-back-accent" type="color" value="#d19a36">
+                <div class="color-meta">
+                  <span class="color-title">Detalhe Costas</span>
+                  <span id="hex-back-accent" class="color-hex">#D19A36</span>
+                </div>
+              </label>
+            </div>
+          </section>
+
+          <!-- Seção 4: Escala & Proporções -->
+          <section class="control-section">
+            <div class="section-header">
+              <h2>Escala &amp; Proporções</h2>
+              <button id="btn-reset-scales" class="icon-btn" type="button" title="Redefinir proporções padrão">Resetar</button>
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-header">
+                <label for="scale-global">Escala Geral da Armadura</label>
+                <span id="val-scale-global" class="slider-value">1.00×</span>
+              </div>
+              <input id="scale-global" type="range" min="0.80" max="1.30" step="0.02" value="1.00">
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-header">
+                <label for="scale-helm-horns">Chifres do Elmo (Arco)</label>
+                <span id="val-scale-helm-horns" class="slider-value">1.10×</span>
+              </div>
+              <input id="scale-helm-horns" type="range" min="0.50" max="1.60" step="0.05" value="1.10">
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-header">
+                <label for="scale-chest-depth">Volume do Peitoral &amp; Abas</label>
+                <span id="val-scale-chest-depth" class="slider-value">1.05×</span>
+              </div>
+              <input id="scale-chest-depth" type="range" min="0.75" max="1.45" step="0.05" value="1.05">
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-header">
+                <label for="scale-pauldrons">Tamanho das Ombreiras</label>
+                <span id="val-scale-pauldrons" class="slider-value">1.15×</span>
+              </div>
+              <input id="scale-pauldrons" type="range" min="0.70" max="1.60" step="0.05" value="1.15">
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-header">
+                <label for="scale-pauldron-horns">Chifre/Espinho da Ombreira</label>
+                <span id="val-scale-pauldron-horns" class="slider-value">1.20×</span>
+              </div>
+              <input id="scale-pauldron-horns" type="range" min="0.00" max="1.80" step="0.05" value="1.20">
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-header">
+                <label for="scale-back">Envergadura (Asas / Capa)</label>
+                <span id="val-scale-back" class="slider-value">1.15×</span>
+              </div>
+              <input id="scale-back" type="range" min="0.60" max="1.60" step="0.05" value="1.15">
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-header">
+                <label for="scale-limbs">Espessura Manoplas &amp; Grevas</label>
+                <span id="val-scale-limbs" class="slider-value">1.00×</span>
+              </div>
+              <input id="scale-limbs" type="range" min="0.75" max="1.35" step="0.05" value="1.00">
+            </div>
+          </section>
+
+          <!-- Seção 5: Ossos Incluídos na Exportação -->
+          <section class="control-section">
+            <div class="section-header">
+              <h2>Partes Ativas (Ossos)</h2>
+            </div>
+
+            <div class="bone-toggle-grid">
+              <label class="toggle-chip">
+                <input id="toggle-head" type="checkbox" checked>
+                <span><code>head</code> Elmo</span>
+              </label>
+              <label class="toggle-chip">
+                <input id="toggle-body" type="checkbox" checked>
+                <span><code>body</code> Tronco</span>
+              </label>
+              <label class="toggle-chip">
+                <input id="toggle-leftArm" type="checkbox" checked>
+                <span><code>leftArm</code> Esq.</span>
+              </label>
+              <label class="toggle-chip">
+                <input id="toggle-rightArm" type="checkbox" checked>
+                <span><code>rightArm</code> Dir.</span>
+              </label>
+              <label class="toggle-chip">
+                <input id="toggle-leftLeg" type="checkbox" checked>
+                <span><code>leftLeg</code> Esq.</span>
+              </label>
+              <label class="toggle-chip">
+                <input id="toggle-rightLeg" type="checkbox" checked>
+                <span><code>rightLeg</code> Dir.</span>
+              </label>
+            </div>
+          </section>
+
+        </div>
+      </aside>
+
+      <!-- COLUNA CENTRAL: Viewport 3D em Canvas 2D -->
+      <section class="panel panel-viewport" aria-label="Pré-visualização 3D em tempo real">
+        <div class="viewport-toolbar">
+          <div class="camera-presets" role="group" aria-label="Ângulos de câmera">
+            <button class="cam-btn is-active" type="button" data-cam="iso">Isométrica</button>
+            <button class="cam-btn" type="button" data-cam="front">Frente</button>
+            <button class="cam-btn" type="button" data-cam="back">Costas</button>
+            <button class="cam-btn" type="button" data-cam="side">Lateral</button>
+          </div>
+
+          <div class="viewport-toggles">
+            <label class="mini-toggle" title="Exibir silhueta base do jogador Minecraft">
+              <input id="opt-show-steve" type="checkbox" checked>
+              <span>Base Steve</span>
+            </label>
+            <label class="mini-toggle" title="Exibir arestas dos cubos">
+              <input id="opt-show-wireframe" type="checkbox" checked>
+              <span>Arestas</span>
+            </label>
+            <label class="mini-toggle" title="Exibir pivôs e linhas dos ossos">
+              <input id="opt-show-bones" type="checkbox">
+              <span>Pivôs</span>
+            </label>
+            <label class="mini-toggle" title="Rotacionar câmera automaticamente">
+              <input id="opt-autorotate" type="checkbox">
+              <span>Girar</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="canvas-stage" id="canvas-stage">
+          <canvas id="preview-canvas" width="900" height="720" aria-label="Visualização 3D da armadura Bedrock"></canvas>
+
+          <div class="viewport-hud-top">
+            <span id="hud-preset-label" class="hud-pill">Áries — Armadura Divina</span>
+            <span id="hud-selection-label" class="hud-pill hud-pill-muted">Arraste para girar • Scroll para zoom</span>
+          </div>
+
+          <div class="viewport-hud-bottom">
+            <div class="hud-stats">
+              <span><strong id="stat-bones">0</strong> ossos/grupos</span>
+              <span><strong id="stat-cubes">0</strong> cubos</span>
+              <span><strong id="stat-res">64×64</strong> px</span>
+              <span><strong id="stat-size">0</strong> KB</span>
+            </div>
+            <div class="zoom-controls">
+              <button id="btn-zoom-out" class="zoom-btn" type="button" aria-label="Diminuir zoom">−</button>
+              <button id="btn-zoom-reset" class="zoom-btn" type="button" title="Centralizar câmera">100%</button>
+              <button id="btn-zoom-in" class="zoom-btn" type="button" aria-label="Aumentar zoom">+</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- COLUNA DIREITA: Outliner, Textura PNG & Resumo JSON -->
+      <aside class="panel panel-inspector" aria-label="Inspetor da estrutura .bbmodel">
+        <div class="inspector-tabs" role="tablist">
+          <button id="tab-btn-outliner" class="tab-btn is-active" role="tab" aria-selected="true" data-tab="outliner" type="button">Outliner</button>
+          <button id="tab-btn-json" class="tab-btn" role="tab" aria-selected="false" data-tab="json" type="button">JSON</button>
+          <button id="tab-btn-texture" class="tab-btn" role="tab" aria-selected="false" data-tab="texture" type="button">Textura</button>
+        </div>
+
+        <!-- Aba 1: Outliner Hierárquico -->
+        <div id="tab-panel-outliner" class="tab-panel is-active" role="tabpanel">
+          <div class="inspector-subheader">
+            <span>Hierarquia de Ossos (Blockbench)</span>
+            <button id="btn-clear-selection" class="icon-btn" type="button" title="Limpar destaque no viewport">Limpar seleção</button>
+          </div>
+          <div id="outliner-tree" class="outliner-tree"></div>
+          <div id="validation-report" class="validation-report"></div>
+        </div>
+
+        <!-- Aba 2: Resumo JSON .bbmodel -->
+        <div id="tab-panel-json" class="tab-panel" role="tabpanel">
+          <div class="inspector-subheader">
+            <span>Prévia do arquivo <code>.bbmodel</code></span>
+            <label class="mini-toggle" title="Incluir string Base64 completa da textura na prévia de texto">
+              <input id="opt-full-base64" type="checkbox">
+              <span>Base64 inteiro</span>
+            </label>
+          </div>
+          <pre id="json-preview" class="json-code"></pre>
+        </div>
+
+        <!-- Aba 3: Atlas de Textura PNG Gerado -->
+        <div id="tab-panel-texture" class="tab-panel" role="tabpanel">
+          <div class="inspector-subheader">
+            <span>PNG Base64 (Canvas 2D)</span>
+            <button id="btn-download-png" class="icon-btn" type="button" title="Baixar apenas a textura PNG">Baixar .png</button>
+          </div>
+          <div class="texture-preview-wrap">
+            <canvas id="texture-preview-canvas" width="256" height="256"></canvas>
+            <div class="uv-legend" id="uv-legend">
+              <div class="uv-item"><span class="uv-swatch" id="swatch-gold"></span><span><code>0,0</code> Ouro Principal (Placas, Elmo, Peitoral)</span></div>
+              <div class="uv-item"><span class="uv-swatch" id="swatch-shade"></span><span><code>32,0</code> Ouro Escuro / Bordas &amp; Relevo</span></div>
+              <div class="uv-item"><span class="uv-swatch" id="swatch-secondary"></span><span><code>0,32</code> Detalhes Secundários &amp; Gemas</span></div>
+              <div class="uv-item"><span class="uv-swatch" id="swatch-undersuit"></span><span><code>32,32</code> Sub-traje &amp; Articulações</span></div>
+              <div class="uv-item"><span class="uv-swatch" id="swatch-back"></span><span><code>0,48</code> Capa Branca / Asas Base</span></div>
+              <div class="uv-item"><span class="uv-swatch" id="swatch-back-accent"></span><span><code>32,48</code> Nervuras das Asas / Barra da Capa</span></div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Toast de Notificação -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
