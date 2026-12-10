@@ -62,6 +62,10 @@ export const CONFIG = {
   HEARTHSTONE_COOLDOWN_TICKS: 120 * 20, // 2 minutos
   SYNERGY_RANGE: 30,                    // 30 blocos para bônus de XP em dupla
 
+  // Altar de Casamento / Lua de Mel (3 dias no jogo)
+  HONEYMOON_DURATION_TICKS: 3 * 24000,
+  ALTAR_COOLDOWN_TICKS: 10 * 24000,
+
   // Buff eterno de superação (após matar 100 mobs hostis)
   REDEMPTION_BUFF: {
     healthBoostAmplifier: 1, // +4 corações (+8 HP)
@@ -90,6 +94,8 @@ export const ITEMS = {
   CARTA_AMOR: "aneis:carta_amor",
   FOGOS_CORACAO: "aneis:fogos_coracao",
   PEDRA_LAR: "aneis:pedra_lar",
+  ALTAR_CASAMENTO: "aneis:altar_casamento",
+  BAU_FILHO: "aneis:bau_filho",
   // Brinquedos (Bebê / Criança)
   CHOCALHO: "aneis:chocalho",
   URSINHO_PELUCIA: "aneis:ursinho_pelucia",

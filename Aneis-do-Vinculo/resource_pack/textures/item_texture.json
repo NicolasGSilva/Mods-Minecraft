@@ -29,6 +29,8 @@
     "aneis_bolo_aniversario": { "textures": "textures/items/bolo_aniversario" },
     "aneis_pedra_lar": { "textures": "textures/items/pedra_lar" },
     "aneis_boneco_teste": { "textures": "textures/items/boneco_teste" },
-    "aneis_espada_filho_prodigo": { "textures": "textures/items/espada_filho_prodigo" }
+    "aneis_espada_filho_prodigo": { "textures": "textures/items/espada_filho_prodigo" },
+    "aneis_altar_casamento": { "textures": "textures/items/altar_casamento" },
+    "aneis_bau_filho": { "textures": "textures/items/bau_filho" }
   }
 }

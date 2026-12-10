@@ -1,0 +1,20 @@
+{
+  "format_version": "1.20.41",
+  "minecraft:recipe_shaped": {
+    "description": { "identifier": "aneis:recipe_altar_casamento" },
+    "tags": ["crafting_table"],
+    "pattern": [
+      "PDP",
+      "GQG",
+      "QQQ"
+    ],
+    "key": {
+      "P": { "item": "minecraft:poppy" },
+      "D": { "item": "minecraft:diamond" },
+      "G": { "item": "minecraft:gold_ingot" },
+      "Q": { "item": "minecraft:quartz_block" }
+    },
+    "unlock": [{ "item": "minecraft:diamond" }],
+    "result": { "item": "aneis:altar_casamento", "count": 1 }
+  }
+}

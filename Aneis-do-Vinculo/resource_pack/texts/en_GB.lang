@@ -66,3 +66,9 @@ entity.aneis:boneco_teste_ent.name=Test Partner
 
 item.aneis:espada_filho_prodigo=Prodigal Son's Sword
 item.aneis:espada_filho_prodigo.name=Prodigal Son's Sword
+
+item.aneis:altar_casamento=Wedding Altar
+item.aneis:altar_casamento.name=Wedding Altar
+item.aneis:bau_filho=Child's Chest
+item.aneis:bau_filho.name=Child's Chest
+entity.aneis:altar_casamento_ent.name=Wedding Altar

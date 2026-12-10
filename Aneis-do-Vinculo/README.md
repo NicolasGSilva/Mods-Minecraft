@@ -1,8 +1,16 @@
-# Anéis do Vínculo — Add-On para Minecraft Bedrock (v2.2.0)
+# Anéis do Vínculo — Add-On para Minecraft Bedrock (v2.3.0)
 
 Add-On completo de **Relacionamento, Cooperação e Família** para **Minecraft Bedrock Edition 1.21+** usando Script API estável (`@minecraft/server 1.14.0` e `@minecraft/server-ui 1.3.0`), **sem necessidade de ativar Beta APIs**.
 
 > **Download pronto para jogar:** [`AneisDoVinculo.mcaddon`](./AneisDoVinculo.mcaddon)
+
+### Novidades da `v2.3.0`
+- **Vocações Permanentes do Jovem (Amor ≥ 70):** No Menu do Filho, escolha entre:
+  - **⚒ Ferreiro:** conserta `+25` de durabilidade do item na sua mão periodicamente.
+  - **⚗ Alquimista:** prepara elixires (Resistência ao Fogo, Regeneração II ou Velocidade II).
+  - **🧭 Explorador:** fareja Diamantes, Esmeraldas, Ouro e Detritos Ancestrais próximos e avisa as coordenadas!
+- **Altar de Casamento & Festa de Lua de Mel (`aneis:altar_casamento`):** 4 Quartzos + 2 Ouros + 2 Papoulas + 1 Diamante — celebre no Altar 3D para disparar festa com fogos/corações e ativar **Lua de Mel por 3 dias** (`Regeneração I + Velocidade I + Absorção II`) para ambos!
+- **Baú do Filho (`aneis:bau_filho`):** 1 Baú + 1 Ferro + 1 Papoula — marque qualquer Baú/Barril para que seus filhos depositem automaticamente tudo o que coletarem caçando, minerando ou colhendo!
 
 ### Novidades da `v2.2.0`
 - **Amor Dinâmico (mesmo após Jovem) e Mais Desafiador:** Começa em `30/100`; exige dedicação real para chegar a `70+` (**Ama os Pais**). Se cair para `0–29`, o filho passa a **Odiar** os pais mesmo já sendo Jovem!
@@ -133,6 +141,8 @@ Add-On completo de **Relacionamento, Cooperação e Família** para **Minecraft 
 /give @s aneis:cama_casal
 /give @s aneis:cama_filho
 /give @s aneis:pedra_lar
+/give @s aneis:altar_casamento
+/give @s aneis:bau_filho
 /give @s aneis:carta_amor 4
 /give @s aneis:fogos_coracao 16
 ```

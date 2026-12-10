@@ -1,0 +1,14 @@
+{
+  "format_version": "1.20.41",
+  "minecraft:recipe_shapeless": {
+    "description": { "identifier": "aneis:recipe_bau_filho" },
+    "tags": ["crafting_table"],
+    "ingredients": [
+      { "item": "minecraft:chest" },
+      { "item": "minecraft:iron_ingot" },
+      { "item": "minecraft:poppy" }
+    ],
+    "unlock": [{ "item": "minecraft:chest" }],
+    "result": { "item": "aneis:bau_filho", "count": 1 }
+  }
+}

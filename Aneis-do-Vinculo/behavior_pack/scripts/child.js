@@ -6,6 +6,7 @@ import {
   getCoupleTotems,
   getCoupleBed,
   getCoupleChildBeds,
+  getCoupleChildChest,
   getCoupleChildren,
   saveCoupleChildren,
   getAllChildren,
@@ -19,6 +20,15 @@ const STAGE_LABELS = {
   child: "Criança",
   youth: "Jovem Aventureiro",
 };
+
+const VOCATION_LABELS = {
+  blacksmith: "⚒ Ferreiro",
+  alchemist: "⚗ Alquimista",
+  explorer: "🧭 Explorador",
+};
+
+const vocationCooldowns = new Map();
+const depositCooldowns = new Map();
 
 const MODE_LABELS = {
   follow: "Seguindo",
@@ -769,11 +779,18 @@ export async function openChildMenu(player, entity, heldFoodItem = null, consume
       ? "§dAma os Pais (Buffs + Presentes!)"
       : "§eNeutro (Faça atividades juntos!)";
 
+  const vocLine = child.vocation
+    ? `§7Vocação: §6${VOCATION_LABELS[child.vocation]}\n`
+    : child.stage === "youth" && affinity === "love"
+    ? "§7Vocação: §aDisponível para escolher!\n"
+    : "";
+
   const body =
     `§7Nome: §d§l${child.name} §r§7(${child.gender})\n` +
     `§7Fase: §e${STAGE_LABELS[child.stage]}\n` +
     `§7Relação: ${persLabel}\n` +
     `§7Amor: §d❤ ${love}/100 §8(70+ Ama | 0-29 Odeia)\n` +
+    vocLine +
     `§7Vida: §c❤ ${hpText}\n` +
     `§7Crescimento: ${growthLine}\n` +
     `§7Refeições hoje: §a${feedsToday}/${maxFeeds}\n` +
@@ -782,6 +799,11 @@ export async function openChildMenu(player, entity, heldFoodItem = null, consume
 
   const actions = [];
   const form = new ActionFormData().title(`§d👶 ${child.name}`).body(body);
+
+  if (child.stage === "youth" && affinity === "love" && !child.vocation) {
+    form.button("§6⭐ Escolher Vocação Permanente!");
+    actions.push("choose_vocation");
+  }
 
   form.button("§d❤ Fazer Carinho (+2 Amor)");
   actions.push("pet_care");
@@ -834,6 +856,34 @@ export async function openChildMenu(player, entity, heldFoodItem = null, consume
   if (res.canceled || res.selection === undefined || !entity.isValid()) return;
 
   const act = actions[res.selection];
+
+  if (act === "choose_vocation") {
+    const vForm = new ActionFormData()
+      .title(`§6⭐ Vocação de ${child.name}`)
+      .body(
+        "§7Escolha a vocação permanente do seu filho(a):\n\n" +
+          "§7• §6⚒ Ferreiro: §fConserta periodicamente o item na sua mão (+25 durabilidade).\n" +
+          "§7• §5⚗ Alquimista: §fPrepara elixires (Resistência ao Fogo, Regeneração II, Velocidade II).\n" +
+          "§7• §b🧭 Explorador: §fFareja Diamantes, Esmeraldas, Ouro e Detritos Ancestrais por perto!"
+      )
+      .button("§6⚒ Ferreiro")
+      .button("§5⚗ Alquimista")
+      .button("§b🧭 Explorador")
+      .button("§7Cancelar");
+    try {
+      const vRes = await vForm.show(player);
+      if (vRes.canceled || vRes.selection === undefined || vRes.selection === 3) return;
+      const map = ["blacksmith", "alchemist", "explorer"];
+      child.vocation = map[vRes.selection];
+      updateChildNameTag(entity, child);
+      updateChildRecord(child);
+      player.playSound("ui.toast.challenge_complete");
+      world.sendMessage(
+        `§6⭐ §e${child.name} §aescolheu a vocação de §6${VOCATION_LABELS[child.vocation]}§a!`
+      );
+    } catch {}
+    return;
+  }
 
   if (act === "pet_care") {
     const now = system.currentTick;
@@ -1537,13 +1587,17 @@ export function tickChildren(players) {
       }
     }
 
-    // 5) Tarefas do Dia a Dia (funcionam COM ou SEM os pais por perto!)
+    // 5) Tarefas do Dia a Dia + Vocação + Depósito Automático no Baú do Filho!
     if (!isHating && (child.stage === "child" || child.stage === "youth")) {
       if (child.mode === "helper" || child.mode === "hunt") {
         runHelperBehavior(entity);
       }
       if (child.mode === "mine") {
         runMiningBehavior(entity);
+      }
+      tryDepositInChildChest(entity, child, parents, now);
+      if (child.stage === "youth" && child.vocation && parents.length > 0) {
+        runVocationBehavior(entity, child, parents, now);
       }
     }
 
@@ -1580,6 +1634,129 @@ export function tickChildren(players) {
             }
           }
         } catch {}
+      }
+    }
+  }
+}
+
+// ===== Depósito Automático no Baú do Filho e Vocações do Jovem =====
+
+function tryDepositInChildChest(entity, child, parents, now) {
+  const nextDep = depositCooldowns.get(child.id) || 0;
+  if (now < nextDep) return;
+
+  const chestPos = getCoupleChildChest(child.coupleId);
+  if (!chestPos || chestPos.dimensionId !== entity.dimension.id) return;
+
+  const dx = entity.location.x - chestPos.x;
+  const dy = entity.location.y - chestPos.y;
+  const dz = entity.location.z - chestPos.z;
+  if (dx * dx + dy * dy + dz * dz > 64) return; // até 8 blocos
+
+  try {
+    const block = entity.dimension.getBlock({ x: chestPos.x, y: chestPos.y, z: chestPos.z });
+    if (!block || (block.typeId !== "minecraft:chest" && block.typeId !== "minecraft:barrel")) return;
+    const chestInv = block.getComponent("minecraft:inventory");
+    const childInv = entity.getComponent("minecraft:inventory");
+    if (!chestInv?.container || !childInv?.container) return;
+
+    let moved = 0;
+    for (let i = 0; i < childInv.container.size; i++) {
+      const it = childInv.container.getItem(i);
+      if (!it) continue;
+      const leftover = chestInv.container.addItem(it);
+      if (!leftover) {
+        childInv.container.setItem(i, undefined);
+        moved += it.amount;
+      } else if (leftover.amount < it.amount) {
+        childInv.container.setItem(i, leftover);
+        moved += it.amount - leftover.amount;
+      }
+    }
+
+    if (moved > 0) {
+      depositCooldowns.set(child.id, now + 30 * 20);
+      for (const p of parents) {
+        p.sendMessage(`§d[Baú do Filho] §a${child.name} guardou §e${moved} item(ns) §acoletados no Baú do Filho!`);
+      }
+    }
+  } catch {}
+}
+
+const RARE_ORES = {
+  "minecraft:diamond_ore": "Diamante",
+  "minecraft:deepslate_diamond_ore": "Diamante",
+  "minecraft:emerald_ore": "Esmeralda",
+  "minecraft:deepslate_emerald_ore": "Esmeralda",
+  "minecraft:gold_ore": "Ouro",
+  "minecraft:deepslate_gold_ore": "Ouro",
+  "minecraft:ancient_debris": "Detritos Ancestrais",
+};
+
+function runVocationBehavior(entity, child, parents, now) {
+  const nextVoc = vocationCooldowns.get(child.id) || 0;
+  if (now < nextVoc) return;
+
+  const nearby = parents.filter((p) => {
+    if (p.dimension.id !== entity.dimension.id) return false;
+    const dx = p.location.x - entity.location.x;
+    const dz = p.location.z - entity.location.z;
+    return dx * dx + dz * dz <= 256; // até 16 blocos
+  });
+  if (nearby.length === 0) return;
+
+  const target = nearby[Math.floor(Math.random() * nearby.length)];
+
+  if (child.vocation === "blacksmith") {
+    vocationCooldowns.set(child.id, now + 120 * 20); // a cada 2 min
+    try {
+      const eq = target.getComponent("minecraft:equippable");
+      const mh = eq?.getEquipment(EquipmentSlot.Mainhand);
+      const dur = mh?.getComponent("minecraft:durability");
+      if (mh && dur && dur.damage > 0) {
+        dur.damage = Math.max(0, dur.damage - 25);
+        eq.setEquipment(EquipmentSlot.Mainhand, mh);
+        target.playSound("random.anvil_use");
+        target.sendMessage(
+          `§6⚒ [${child.name}]: §aDei uma afiada e consertei +25 de durabilidade do seu item, ${target.name}!`
+        );
+      }
+    } catch {}
+  } else if (child.vocation === "alchemist") {
+    vocationCooldowns.set(child.id, now + 150 * 20); // a cada 2.5 min
+    const roll = Math.floor(Math.random() * 3);
+    try {
+      target.playSound("random.drink");
+      if (roll === 0) {
+        target.addEffect("fire_resistance", 2400, { amplifier: 0, showParticles: false });
+        target.sendMessage(`§5⚗ [${child.name}]: §dPreparei um elixir de Resistência ao Fogo (2 min) pra você!`);
+      } else if (roll === 1) {
+        target.addEffect("regeneration", 300, { amplifier: 1, showParticles: false });
+        target.sendMessage(`§5⚗ [${child.name}]: §dPreparei um elixir de Regeneração II (15s) pra você!`);
+      } else {
+        target.addEffect("speed", 900, { amplifier: 1, showParticles: false });
+        target.sendMessage(`§5⚗ [${child.name}]: §dPreparei um elixir de Velocidade II (45s) pra você!`);
+      }
+    } catch {}
+  } else if (child.vocation === "explorer") {
+    vocationCooldowns.set(child.id, now + 120 * 20); // a cada 2 min
+    const cx = Math.floor(entity.location.x);
+    const cy = Math.floor(entity.location.y);
+    const cz = Math.floor(entity.location.z);
+    for (let dx = -10; dx <= 10; dx += 2) {
+      for (let dy = -6; dy <= 6; dy += 2) {
+        for (let dz = -10; dz <= 10; dz += 2) {
+          try {
+            const b = entity.dimension.getBlock({ x: cx + dx, y: cy + dy, z: cz + dz });
+            if (b && RARE_ORES[b.typeId]) {
+              target.playSound("note.pling");
+              target.sendMessage(
+                `§b🧭 [${child.name}]: §eEncontrei §b${RARE_ORES[b.typeId]} §eperto daqui em §fX:${cx + dx} Y:${cy + dy} Z:${cz + dz}§e!`
+              );
+              return;
+            }
+          } catch {}
+        }
       }
     }
   }

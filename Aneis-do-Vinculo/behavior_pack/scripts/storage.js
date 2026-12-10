@@ -190,6 +190,25 @@ export function incrementCoupleStat(coupleId, field, delta = 1) {
   saveCoupleStats(coupleId, stats);
 }
 
+// ===== Baú do Filho (Depósito Automático) e Lua de Mel =====
+
+export function getCoupleChildChest(coupleId) {
+  return getJsonProperty(`aneis:cchest:${coupleId}`);
+}
+
+export function setCoupleChildChest(coupleId, posData) {
+  setJsonProperty(`aneis:cchest:${coupleId}`, posData);
+}
+
+export function getHoneymoonUntil(playerId) {
+  const v = world.getDynamicProperty(`aneis:hmoon:${playerId}`);
+  return typeof v === "number" ? v : 0;
+}
+
+export function setHoneymoonUntil(playerId, tick) {
+  world.setDynamicProperty(`aneis:hmoon:${playerId}`, tick > 0 ? tick : undefined);
+}
+
 // ===== Inventário Compartilhado do Casal =====
 
 export function serializeItem(item) {

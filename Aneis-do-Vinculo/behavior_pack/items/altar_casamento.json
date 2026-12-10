@@ -1,0 +1,16 @@
+{
+  "format_version": "1.21.10",
+  "minecraft:item": {
+    "description": {
+      "identifier": "aneis:altar_casamento",
+      "menu_category": { "category": "items" }
+    },
+    "components": {
+      "minecraft:icon": { "textures": { "default": "aneis_altar_casamento" } },
+      "minecraft:display_name": { "value": "item.aneis:altar_casamento" },
+      "minecraft:max_stack_size": 1,
+      "minecraft:glint": true,
+      "minecraft:rarity": "epic"
+    }
+  }
+}

@@ -1,5 +1,5 @@
-import { world, ItemStack } from "@minecraft/server";
-import { CONFIG, ITEMS } from "./config.js";
+import { world, system, ItemStack } from "@minecraft/server";
+import { CONFIG, ITEMS, RINGS } from "./config.js";
 import {
   getRelationship,
   getAllTotems,
@@ -10,6 +10,8 @@ import {
   getAllCoupleBeds,
   getCoupleChildBeds,
   saveCoupleChildBeds,
+  setCoupleChildChest,
+  setHoneymoonUntil,
 } from "./storage.js";
 
 // ===== TOTEM DE TERRENO DO CASAL (50x50, máx 2 por casal, anti-sobreposição) =====
@@ -351,4 +353,154 @@ export function getHomeLocationForCouple(coupleId, preferChildBed = false) {
     };
   }
   return null;
+}
+
+// ===== ALTAR DE CASAMENTO & FESTA DE LUA DE MEL =====
+
+const altarCooldowns = new Map();
+
+export function placeWeddingAltar(player, block, consumeItemFn) {
+  const rel = getRelationship(player.id);
+  if (!rel || !RINGS[rel.ringType] || RINGS[rel.ringType].tier < 3) {
+    player.sendMessage("§c[Altar] Apenas casais §bCasados §cou com §eEterno Compromisso §cpodem colocar o Altar de Casamento!");
+    return;
+  }
+
+  const x = Math.floor(block.location.x) + 0.5;
+  const y = Math.floor(block.location.y) + 1;
+  const z = Math.floor(block.location.z) + 0.5;
+
+  let entity;
+  try {
+    entity = player.dimension.spawnEntity("aneis:altar_casamento_ent", { x, y, z });
+  } catch {
+    player.sendMessage("§c[Altar] Não foi possível posicionar o Altar de Casamento aqui.");
+    return;
+  }
+
+  if (!consumeItemFn()) {
+    try {
+      entity.remove();
+    } catch {}
+    return;
+  }
+
+  entity.addTag(`aneis_altar_couple:${rel.coupleId}`);
+  entity.nameTag = `§d💍 Altar de Casamento\n§f${player.name} & ${rel.partnerName}`;
+
+  try {
+    player.playSound("beacon.activate");
+  } catch {}
+  player.sendMessage(
+    "§d[Altar] §aAltar de Casamento posicionado! Interaja nele para celebrar a §eFesta de Casamento §ae ganhar §dLua de Mel por 3 dias§a! (Agache + interaja para recolher)"
+  );
+}
+
+export function interactWeddingAltar(player, entity) {
+  const rel = getRelationship(player.id);
+  const coupleTag = entity.getTags().find((t) => t.startsWith("aneis_altar_couple:"));
+  const ownerCoupleId = coupleTag ? coupleTag.slice("aneis_altar_couple:".length) : null;
+
+  if (!rel || (ownerCoupleId && rel.coupleId !== ownerCoupleId)) {
+    player.sendMessage("§c[Altar] Apenas o casal dono deste Altar pode usá-lo!");
+    return;
+  }
+
+  if (player.isSneaking) {
+    try {
+      entity.remove();
+      const inv = player.getComponent("minecraft:inventory");
+      if (inv && inv.container) {
+        inv.container.addItem(new ItemStack(ITEMS.ALTAR_CASAMENTO, 1));
+      }
+      player.playSound("beacon.deactivate");
+      player.sendMessage("§d[Altar] §eAltar de Casamento recolhido para o seu inventário.");
+    } catch {}
+    return;
+  }
+
+  const now = system.currentTick;
+  const nextAllowed = altarCooldowns.get(rel.coupleId) || 0;
+  if (now < nextAllowed) {
+    const daysLeft = Math.ceil((nextAllowed - now) / CONFIG.TICKS_PER_DAY);
+    player.sendMessage(`§e[Altar] A próxima Festa de Casamento poderá ser celebrada em ${daysLeft} dia(s).`);
+    return;
+  }
+
+  altarCooldowns.set(rel.coupleId, now + CONFIG.ALTAR_COOLDOWN_TICKS);
+  const until = now + CONFIG.HONEYMOON_DURATION_TICKS;
+  setHoneymoonUntil(player.id, until);
+
+  const partner = rel.partnerIsDummy
+    ? null
+    : world.getAllPlayers().find((p) => p.id === rel.partnerId);
+  if (partner && partner.isValid()) {
+    setHoneymoonUntil(partner.id, until);
+  }
+
+  // Chuva de corações e música festiva
+  try {
+    for (let i = 0; i < 30; i++) {
+      entity.dimension.spawnParticle("minecraft:heart_particle", {
+        x: entity.location.x + (Math.random() - 0.5) * 3.5,
+        y: entity.location.y + 1.0 + Math.random() * 2.2,
+        z: entity.location.z + (Math.random() - 0.5) * 3.5,
+      });
+    }
+  } catch {}
+
+  for (const p of [player, partner]) {
+    if (!p || !p.isValid()) continue;
+    try {
+      p.playSound("ui.toast.challenge_complete");
+      p.playSound("firework.blast");
+      p.onScreenDisplay.setTitle("§d💍 Festa de Casamento!", {
+        subtitle: "§eLua de Mel ativada por 3 dias! ❤",
+        fadeInDuration: 10,
+        stayDuration: 80,
+        fadeOutDuration: 20,
+      });
+    } catch {}
+  }
+
+  world.sendMessage(
+    `§d💍 FESTA DE CASAMENTO! §f§l${player.name} §r§de §f§l${rel.partnerName} §r§dcelebraram no Altar e iniciaram uma §eLua de Mel de 3 dias §d(Regeneração I + Velocidade I + Absorção II)!`
+  );
+}
+
+// ===== BAÚ DO FILHO (Depósito Automático de Coletas) =====
+
+export function markChildChest(player, block, consumeItemFn) {
+  const rel = getRelationship(player.id);
+  if (!rel) {
+    player.sendMessage("§c[Baú do Filho] Você precisa estar em um relacionamento!");
+    return;
+  }
+
+  if (block.typeId !== "minecraft:chest" && block.typeId !== "minecraft:barrel") {
+    player.sendMessage("§e[Baú do Filho] Use este item clicando em um §fBaú §eou §fBarril §epara marcá-lo como Baú do Filho!");
+    return;
+  }
+
+  if (!consumeItemFn()) return;
+
+  setCoupleChildChest(rel.coupleId, {
+    dimensionId: block.dimension.id,
+    x: Math.floor(block.location.x),
+    y: Math.floor(block.location.y),
+    z: Math.floor(block.location.z),
+  });
+
+  try {
+    player.playSound("random.levelup");
+    block.dimension.spawnParticle("minecraft:heart_particle", {
+      x: block.location.x + 0.5,
+      y: block.location.y + 1.2,
+      z: block.location.z + 0.5,
+    });
+  } catch {}
+
+  player.sendMessage(
+    `§d[Baú do Filho] §aBaú marcado em §fX:${Math.floor(block.location.x)} Y:${Math.floor(block.location.y)} Z:${Math.floor(block.location.z)}§a! Seus filhos depositarão automaticamente itens coletados (caça, mineração e colheita) aqui quando passarem perto!`
+  );
 }

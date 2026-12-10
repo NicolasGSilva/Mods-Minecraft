@@ -18,6 +18,7 @@ import {
   getCoupleStats,
   saveCoupleStats,
   incrementCoupleStat,
+  getHoneymoonUntil,
 } from "./storage.js";
 import {
   closeCoupleVault,
@@ -43,6 +44,9 @@ import {
   placeChildBed,
   tickCoupleBeds,
   getHomeLocationForCouple,
+  placeWeddingAltar,
+  interactWeddingAltar,
+  markChildChest,
 } from "./totem_bed.js";
 import {
   useFamilyCradle,
@@ -245,6 +249,22 @@ world.beforeEvents.itemUseOn.subscribe((ev) => {
     return;
   }
 
+  if (itemStack.typeId === ITEMS.ALTAR_CASAMENTO) {
+    ev.cancel = true;
+    system.run(() => {
+      placeWeddingAltar(player, block, () => consumeMainhandItem(player, ITEMS.ALTAR_CASAMENTO));
+    });
+    return;
+  }
+
+  if (itemStack.typeId === ITEMS.BAU_FILHO) {
+    ev.cancel = true;
+    system.run(() => {
+      markChildChest(player, block, () => consumeMainhandItem(player, ITEMS.BAU_FILHO));
+    });
+    return;
+  }
+
   if (itemStack.typeId === ITEMS.BONECO_TESTE) {
     ev.cancel = true;
     system.run(() => {
@@ -267,7 +287,7 @@ world.beforeEvents.itemUseOn.subscribe((ev) => {
   }
 });
 
-// ===== Interação com Entidades (Cofre, Totem, Berço, Filho, Boneco de Testes, Pets, Jogadores) =====
+// ===== Interação com Entidades (Cofre, Totem, Altar, Berço, Filho, Boneco de Testes, Pets, Jogadores) =====
 
 world.beforeEvents.playerInteractWithEntity.subscribe((ev) => {
   const { player, target, itemStack } = ev;
@@ -280,6 +300,13 @@ world.beforeEvents.playerInteractWithEntity.subscribe((ev) => {
       if (!player.isValid() || !target.isValid()) return;
       handleTestDummyInteraction(player, target, typeId);
     });
+    return;
+  }
+
+  // 0.5) Altar de Casamento
+  if (target.typeId === "aneis:altar_casamento_ent") {
+    ev.cancel = true;
+    system.run(() => interactWeddingAltar(player, target));
     return;
   }
 
@@ -1565,6 +1592,13 @@ system.runInterval(() => {
         }
         if (pBonus.regenAmp >= 0) {
           applyBuffEffect(player, "regeneration", pBonus.regenAmp, 60);
+        }
+
+        // Buff de Lua de Mel (3 dias após celebrar no Altar de Casamento)
+        if (getHoneymoonUntil(player.id) > now) {
+          bestSpeedAmp = Math.max(bestSpeedAmp, 0);
+          applyBuffEffect(player, "regeneration", 0, 60);
+          applyBuffEffect(player, "absorption", 1, 60);
         }
 
         // Atualiza HUD do Slot Virtual do Anel (quando segurando o Vínculo)

@@ -1,0 +1,12 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "aneis:altar_casamento_ent",
+      "materials": { "default": "entity_alphatest" },
+      "textures": { "default": "textures/entity/altar_casamento" },
+      "geometry": { "default": "geometry.aneis_altar_casamento" },
+      "render_controllers": ["controller.render.default"]
+    }
+  }
+}

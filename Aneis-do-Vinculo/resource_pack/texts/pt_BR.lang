@@ -66,3 +66,9 @@ entity.aneis:boneco_teste_ent.name=Parceiro de Testes
 
 item.aneis:espada_filho_prodigo=Espada do Filho Pródigo
 item.aneis:espada_filho_prodigo.name=Espada do Filho Pródigo
+
+item.aneis:altar_casamento=Altar de Casamento
+item.aneis:altar_casamento.name=Altar de Casamento
+item.aneis:bau_filho=Baú do Filho
+item.aneis:bau_filho.name=Baú do Filho
+entity.aneis:altar_casamento_ent.name=Altar de Casamento
