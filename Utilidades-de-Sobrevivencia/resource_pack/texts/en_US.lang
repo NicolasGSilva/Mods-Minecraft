@@ -1,0 +1,10 @@
+pack.name=§eSurvival Utilities §7[RP]
+pack.description=Textures and names for offhand-equippable light items (100% compatible with Actions & Stuff).
+item.us:tocha_mao=Torch (Offhand)
+item.us:tocha_almas_mao=Soul Torch (Offhand)
+item.us:tocha_redstone_mao=Redstone Torch (Offhand)
+item.us:lanterna_mao=Lantern (Offhand)
+item.us:lanterna_almas_mao=Soul Lantern (Offhand)
+item.us:lanterna_mar_mao=Sea Lantern (Offhand)
+item.us:pedra_luminosa_mao=Glowstone (Offhand)
+item.us:cogubrilho_mao=Shroomlight (Offhand)

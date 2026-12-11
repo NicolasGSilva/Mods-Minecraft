@@ -1,0 +1,25 @@
+{
+  "format_version": "1.20.41",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "us:recipe_lanterna_almas_mao_volta"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "item": "us:lanterna_almas_mao"
+      }
+    ],
+    "unlock": [
+      {
+        "item": "us:lanterna_almas_mao"
+      }
+    ],
+    "result": {
+      "item": "minecraft:soul_lantern",
+      "count": 1
+    }
+  }
+}

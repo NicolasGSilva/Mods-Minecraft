@@ -102,24 +102,22 @@ async function showLightingMenu(player) {
   const cfg = getConfig();
 
   const form = new ModalFormData()
-    .title("§e☀ Iluminação & Offhand")
+    .title("§e☀ Iluminação")
     .toggle("Iluminação dinâmica nas mãos", cfg.dynamicLight)
     .toggle("Luz em itens dropados no chão", cfg.droppedLight)
-    .toggle("Apagar itens de fogo ao entrar na água", cfg.waterExtinguish)
-    .toggle("Atalho rápido Offhand (agachar + usar)", cfg.quickOffhand);
+    .toggle("Apagar itens de fogo ao entrar na água", cfg.waterExtinguish);
 
   const res = await form.show(player);
   if (res.canceled || !res.formValues) return;
 
-  const [dynamicLight, droppedLight, waterExtinguish, quickOffhand] = res.formValues;
+  const [dynamicLight, droppedLight, waterExtinguish] = res.formValues;
   saveConfig({
     dynamicLight: Boolean(dynamicLight),
     droppedLight: Boolean(droppedLight),
     waterExtinguish: Boolean(waterExtinguish),
-    quickOffhand: Boolean(quickOffhand),
   });
 
-  player.sendMessage("§a✔ Configurações de Iluminação & Offhand atualizadas!");
+  player.sendMessage("§a✔ Configurações de Iluminação atualizadas!");
 }
 
 async function showGatheringMenu(player) {
@@ -184,8 +182,8 @@ async function showSurvivalMenu(player) {
 
 async function showGuideMenu(player) {
   const text = [
-    "§e☀ Mão Secundária Rápida:",
-    "§7Agache + use (clique direito/toque) com uma tocha, lanterna ou outro item de luz na mão para mover/trocar para a mão secundária. Agache + clique com a mão vazia em um bloco para puxar de volta.",
+    "§e☀ Mão Secundária (Igual ao Escudo):",
+    "§7Coloque uma Tocha, Lanterna, Lanterna do Mar, Pedra Luminosa ou Cogubrilho no crafting (2x2 ou bancada) para obter a versão §e(Mão Secundária)§7. Depois basta clicar e colocar direto no slot do escudo! Para voltar ao bloco normal, coloque no crafting novamente.",
     "",
     "§e🔥 Iluminação Realista:",
     "§7Itens de luz iluminam na mão principal, secundária e dropados no chão. Itens de fogo apagam na água; itens aquáticos (Lanterna do Mar, Pepino-do-Mar, Pedra Luminosa, Froglights) iluminam debaixo d'água.",

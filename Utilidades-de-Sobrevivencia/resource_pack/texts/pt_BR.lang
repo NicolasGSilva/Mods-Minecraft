@@ -1,0 +1,10 @@
+pack.name=§eUtilidades de Sobrevivência §7[RP]
+pack.description=Texturas e nomes dos itens de iluminação equipáveis na mão secundária (100% compatível com Actions & Stuff).
+item.us:tocha_mao=Tocha (Mão Secundária)
+item.us:tocha_almas_mao=Tocha das Almas (Mão Secundária)
+item.us:tocha_redstone_mao=Tocha de Redstone (Mão Secundária)
+item.us:lanterna_mao=Lanterna (Mão Secundária)
+item.us:lanterna_almas_mao=Lanterna das Almas (Mão Secundária)
+item.us:lanterna_mar_mao=Lanterna do Mar (Mão Secundária)
+item.us:pedra_luminosa_mao=Pedra Luminosa (Mão Secundária)
+item.us:cogubrilho_mao=Cogubrilho (Mão Secundária)

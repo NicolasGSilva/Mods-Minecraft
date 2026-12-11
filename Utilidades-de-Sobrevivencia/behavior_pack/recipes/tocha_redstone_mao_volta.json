@@ -1,0 +1,25 @@
+{
+  "format_version": "1.20.41",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "us:recipe_tocha_redstone_mao_volta"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "item": "us:tocha_redstone_mao"
+      }
+    ],
+    "unlock": [
+      {
+        "item": "us:tocha_redstone_mao"
+      }
+    ],
+    "result": {
+      "item": "minecraft:redstone_torch",
+      "count": 1
+    }
+  }
+}

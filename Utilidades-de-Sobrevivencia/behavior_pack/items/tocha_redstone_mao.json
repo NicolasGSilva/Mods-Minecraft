@@ -1,0 +1,20 @@
+{
+  "format_version": "1.21.10",
+  "minecraft:item": {
+    "description": {
+      "identifier": "us:tocha_redstone_mao",
+      "menu_category": {
+        "category": "equipment"
+      }
+    },
+    "components": {
+      "minecraft:icon": "us_tocha_redstone_mao",
+      "minecraft:display_name": {
+        "value": "item.us:tocha_redstone_mao"
+      },
+      "minecraft:max_stack_size": 64,
+      "minecraft:hand_equipped": true,
+      "minecraft:allow_off_hand": true
+    }
+  }
+}

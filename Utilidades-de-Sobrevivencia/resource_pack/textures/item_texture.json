@@ -1,0 +1,30 @@
+{
+  "resource_pack_name": "utilidades_de_sobrevivencia",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "us_tocha_mao": {
+      "textures": "textures/items/us_tocha_mao"
+    },
+    "us_tocha_almas_mao": {
+      "textures": "textures/items/us_tocha_almas_mao"
+    },
+    "us_tocha_redstone_mao": {
+      "textures": "textures/items/us_tocha_redstone_mao"
+    },
+    "us_lanterna_mao": {
+      "textures": "textures/items/us_lanterna_mao"
+    },
+    "us_lanterna_almas_mao": {
+      "textures": "textures/items/us_lanterna_almas_mao"
+    },
+    "us_lanterna_mar_mao": {
+      "textures": "textures/items/us_lanterna_mar_mao"
+    },
+    "us_pedra_luminosa_mao": {
+      "textures": "textures/items/us_pedra_luminosa_mao"
+    },
+    "us_cogubrilho_mao": {
+      "textures": "textures/items/us_cogubrilho_mao"
+    }
+  }
+}

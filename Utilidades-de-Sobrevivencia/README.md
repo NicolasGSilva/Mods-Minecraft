@@ -1,8 +1,8 @@
-# Utilidades de Sobrevivência — Add-On para Minecraft Bedrock (v1.0.1)
+# Utilidades de Sobrevivência — Add-On para Minecraft Bedrock (v1.1.0)
 
 Add-On completo de **Qualidade de Vida (QoL) e Sobrevivência Realista** para **Minecraft Bedrock Edition 1.21+** usando Script API estável (`@minecraft/server 1.14.0` e `@minecraft/server-ui 1.3.0`), **sem necessidade de ativar Beta APIs**.
 
-100% construído em **Behavior Pack + Script API** (sem sobrescrever entidades vanilla, modelos, texturas, animações ou `hud_screen.json`) — **totalmente compatível com Actions & Stuff** e com qualquer outro add-on de mobs, itens ou biomas.
+Sem sobrescrever nenhuma entidade vanilla, modelo, animação ou `hud_screen.json` — **totalmente compatível com Actions & Stuff** e com qualquer outro add-on de mobs, itens ou biomas.
 
 > **Download pronto para jogar:** [`UtilidadesDeSobrevivencia.mcaddon`](./UtilidadesDeSobrevivencia.mcaddon)
 
@@ -11,18 +11,25 @@ Add-On completo de **Qualidade de Vida (QoL) e Sobrevivência Realista** para **
 ## Como Instalar
 1. Baixe o arquivo [`UtilidadesDeSobrevivencia.mcaddon`](./UtilidadesDeSobrevivencia.mcaddon).
 2. Abra o arquivo diretamente com o Minecraft Bedrock (clique duplo no Windows ou "Abrir com Minecraft" no Android/iOS).
-3. Ao criar ou editar seu mundo, ative **Utilidades de Sobrevivência [BP]** em **Pacotes de Comportamento**.
+3. Ao criar ou editar seu mundo, ative **Utilidades de Sobrevivência [BP]** em **Pacotes de Comportamento** e **Utilidades de Sobrevivência [RP]** em **Pacotes de Recursos**.
 4. *(Opcional)* Pode ser usado junto com **Actions & Stuff** e outros Resource/Behavior Packs sem conflito.
 
 ---
 
 ## Log Completo de Funcionalidades
 
-### 1. Mão Secundária Rápida (Offhand) com Itens Vanilla
-- **Agache + use** (clique direito / toque) segurando qualquer item de iluminação na mão principal para movê-lo ou trocá-lo imediatamente para a **mão secundária**.
-- **Agache + interaja em um bloco com a mão vazia** para puxar o item de iluminação da mão secundária de volta para a mão principal.
-- Também disponível via comando `!offhand` ou `!mao` no chat.
-- Funciona com os **itens originais do jogo** (sem precisar craftar versões duplicadas).
+### 1. Itens de Iluminação na Mão Secundária (Igual ao Escudo!)
+- Coloque qualquer um dos 8 itens de iluminação abaixo no **crafting do inventário (2×2)** ou na **bancada** para obter sua versão **`(Mão Secundária)`** — 1-para-1 e reversível (coloque no crafting novamente para voltar ao bloco normal!).
+- Depois, basta **clicar e colocar direto no slot da mão secundária no inventário, exatamente igual ao escudo!**
+- **Itens equipáveis na mão secundária:**
+  - **Tocha** (`us:tocha_mao` — luz 14, apaga na água)
+  - **Tocha das Almas** (`us:tocha_almas_mao` — luz 10, apaga na água)
+  - **Tocha de Redstone** (`us:tocha_redstone_mao` — luz 7, apaga na água)
+  - **Lanterna** (`us:lanterna_mao` — luz 15, apaga na água)
+  - **Lanterna das Almas** (`us:lanterna_almas_mao` — luz 10, apaga na água)
+  - **Lanterna do Mar** (`us:lanterna_mar_mao` — luz 15, **ilumina debaixo d'água**)
+  - **Pedra Luminosa** (`us:pedra_luminosa_mao` — luz 15, **ilumina debaixo d'água**)
+  - **Cogubrilho** (`us:cogubrilho_mao` — luz 15, **ilumina debaixo d'água**)
 
 ---
 

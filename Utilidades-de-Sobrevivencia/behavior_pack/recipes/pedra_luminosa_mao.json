@@ -1,0 +1,25 @@
+{
+  "format_version": "1.20.41",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "us:recipe_pedra_luminosa_mao"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "item": "minecraft:glowstone"
+      }
+    ],
+    "unlock": [
+      {
+        "item": "minecraft:glowstone"
+      }
+    ],
+    "result": {
+      "item": "us:pedra_luminosa_mao",
+      "count": 1
+    }
+  }
+}

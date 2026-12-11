@@ -1,0 +1,25 @@
+{
+  "format_version": "1.20.41",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "us:recipe_cogubrilho_mao_volta"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "item": "us:cogubrilho_mao"
+      }
+    ],
+    "unlock": [
+      {
+        "item": "us:cogubrilho_mao"
+      }
+    ],
+    "result": {
+      "item": "minecraft:shroomlight",
+      "count": 1
+    }
+  }
+}

@@ -3,11 +3,10 @@ import { world } from "@minecraft/server";
 export const CONFIG_KEY = "us:worldConfig";
 
 export const DEFAULT_CONFIG = {
-  // Iluminação & Offhand
+  // Iluminação
   dynamicLight: true,
   droppedLight: true,
   waterExtinguish: true,
-  quickOffhand: true,
 
   // Coleta & Mineração
   treeCapitator: true,
@@ -64,7 +63,17 @@ export function saveConfig(partial) {
  * - waterproof: true se continua iluminando debaixo d'água; false se apaga na água (itens de fogo)
  */
 export const LIGHT_ITEMS = {
-  // Itens de fogo (apagam na água)
+  // Itens equipáveis na mão secundária (iguais ao escudo no inventário)
+  "us:tocha_mao": { level: 14, waterproof: false },
+  "us:tocha_almas_mao": { level: 10, waterproof: false },
+  "us:tocha_redstone_mao": { level: 7, waterproof: false },
+  "us:lanterna_mao": { level: 15, waterproof: false },
+  "us:lanterna_almas_mao": { level: 10, waterproof: false },
+  "us:lanterna_mar_mao": { level: 15, waterproof: true },
+  "us:pedra_luminosa_mao": { level: 15, waterproof: true },
+  "us:cogubrilho_mao": { level: 15, waterproof: true },
+
+  // Itens de fogo vanilla (apagam na água)
   "minecraft:torch": { level: 14, waterproof: false },
   "minecraft:soul_torch": { level: 10, waterproof: false },
   "minecraft:redstone_torch": { level: 7, waterproof: false },

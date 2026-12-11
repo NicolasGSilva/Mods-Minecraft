@@ -1,0 +1,40 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "pack.name",
+    "description": "pack.description",
+    "uuid": "0216a144-30b6-4930-8f1c-fbcf4ac2ff1e",
+    "version": [
+      1,
+      1,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      21,
+      0
+    ]
+  },
+  "modules": [
+    {
+      "description": "Texturas e nomes dos itens de mão secundária de Utilidades de Sobrevivência",
+      "type": "resources",
+      "uuid": "09bd298f-39ed-4d04-a6d9-e3d51f7b2f1b",
+      "version": [
+        1,
+        1,
+        0
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "uuid": "87c24da3-dfa8-47ff-8b59-e4086df0d9de",
+      "version": [
+        1,
+        1,
+        0
+      ]
+    }
+  ]
+}

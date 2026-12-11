@@ -1,0 +1,25 @@
+{
+  "format_version": "1.20.41",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "us:recipe_tocha_almas_mao"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "item": "minecraft:soul_torch"
+      }
+    ],
+    "unlock": [
+      {
+        "item": "minecraft:soul_torch"
+      }
+    ],
+    "result": {
+      "item": "us:tocha_almas_mao",
+      "count": 1
+    }
+  }
+}

@@ -1,6 +1,6 @@
 import { world, system, EquipmentSlot } from "@minecraft/server";
 import { getConfig } from "./config.js";
-import { tickDynamicLighting, cleanupPlayerLight, tryQuickOffhandSwap } from "./lighting.js";
+import { tickDynamicLighting, cleanupPlayerLight } from "./lighting.js";
 import { handleTreeCapitator, handleVeinMiner, tickFastLeafDecay } from "./tree_vein.js";
 import { tryHoeHarvest, handleDoubleDoors } from "./farming_doors.js";
 import {
@@ -55,7 +55,7 @@ function tryOpenMenuWithClock(player, itemStack) {
 
 // ============================================================================
 // COMANDOS VIA SCRIPTEVENT (100% estável em @minecraft/server 1.14.0 sem Beta APIs)
-// Uso: /scriptevent us:menu  |  /scriptevent us:offhand
+// Uso: /scriptevent us:menu
 // ============================================================================
 safeSubscribe(system.afterEvents?.scriptEventReceive, (event) => {
   const id = (event.id || "").toLowerCase();
@@ -66,16 +66,6 @@ safeSubscribe(system.afterEvents?.scriptEventReceive, (event) => {
     system.runTimeout(() => {
       showMainMenu(player).catch(() => {});
     }, 6);
-    return;
-  }
-
-  if (id === "us:offhand" || id === "us:mao") {
-    const swapped = tryQuickOffhandSwap(player);
-    if (!swapped) {
-      player.sendMessage(
-        "§7Segure um item de iluminação na mão principal (ou mão vazia com item de luz na secundária) para trocar."
-      );
-    }
   }
 });
 
@@ -90,25 +80,11 @@ safeSubscribe(world.beforeEvents?.chatSend, (event) => {
     system.runTimeout(() => {
       showMainMenu(player).catch(() => {});
     }, 8);
-    return;
-  }
-
-  if (msg === "!offhand" || msg === "!mao") {
-    event.cancel = true;
-    const player = event.sender;
-    const swapped = tryQuickOffhandSwap(player);
-    if (!swapped) {
-      system.run(() => {
-        player.sendMessage(
-          "§7Segure um item de iluminação na mão principal (ou mão vazia com item de luz na secundária) para trocar."
-        );
-      });
-    }
   }
 });
 
 // ============================================================================
-// USO DE ITEM NO AR — Menu com Relógio + Offhand Rápido
+// USO DE ITEM NO AR — Menu com Relógio
 // ============================================================================
 safeSubscribe(world.beforeEvents?.itemUse, (event) => {
   const player = event.source;
@@ -117,16 +93,11 @@ safeSubscribe(world.beforeEvents?.itemUse, (event) => {
 
   if (tryOpenMenuWithClock(player, event.itemStack)) {
     event.cancel = true;
-    return;
-  }
-
-  if (tryQuickOffhandSwap(player)) {
-    event.cancel = true;
   }
 });
 
 // ============================================================================
-// INTERAÇÃO COM BLOCO — Menu com Relógio + Offhand Rápido + Colheita com Foice
+// INTERAÇÃO COM BLOCO — Menu com Relógio + Colheita com Foice + Rastreamento Auto-Refill
 // ============================================================================
 safeSubscribe(world.beforeEvents?.playerInteractWithBlock, (event) => {
   if (!event.isFirstEvent) return;
@@ -145,13 +116,7 @@ safeSubscribe(world.beforeEvents?.playerInteractWithBlock, (event) => {
     return;
   }
 
-  // 2. Offhand rápido ao agachar + interagir em bloco com item de luz (ou mão vazia para puxar de volta)
-  if (player.isSneaking && tryQuickOffhandSwap(player)) {
-    event.cancel = true;
-    return;
-  }
-
-  // 3. Colheita e replantio com 1 clique (apenas com foice/enxada)
+  // 2. Colheita e replantio com 1 clique (apenas com foice/enxada)
   if (itemStack && !player.isSneaking) {
     const harvested = tryHoeHarvest(player, block, itemStack, (p, updatedItem, brokenTypeId) => {
       if (brokenTypeId) {

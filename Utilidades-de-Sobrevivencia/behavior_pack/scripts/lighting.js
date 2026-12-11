@@ -48,9 +48,6 @@ const activeLights = new Map();
 // Controle de estado molhado por fonte (para disparar o som/partícula de apagar apenas uma vez ao entrar na água)
 const submergedFireState = new Map();
 
-// Cooldown de troca rápida de offhand por jogador (evita disparo duplo itemUse + interactWithBlock)
-const offhandCooldown = new Map();
-
 /**
  * Remove um bloco de luz gerenciado pelo addon e restaura ar ou água.
  */
@@ -363,57 +360,4 @@ export function cleanupPlayerLight(playerId) {
   const sourceId = `p:${playerId}`;
   clearLightForSource(sourceId);
   submergedFireState.delete(sourceId);
-  offhandCooldown.delete(playerId);
-}
-
-/**
- * Troca o item de iluminação entre mão principal e mão secundária.
- * Retorna true se realizou a troca.
- */
-export function tryQuickOffhandSwap(player) {
-  const cfg = getConfig();
-  if (!cfg.quickOffhand) return false;
-
-  const now = system.currentTick;
-  const last = offhandCooldown.get(player.id) || 0;
-  if (now - last < 6) return false;
-
-  const eq = player.getComponent("minecraft:equippable");
-  if (!eq) return false;
-
-  const main = eq.getEquipment(EquipmentSlot.Mainhand);
-  const off = eq.getEquipment(EquipmentSlot.Offhand);
-
-  const mainIsLight = main && Boolean(getLightItemInfo(main.typeId));
-  const offIsLight = off && Boolean(getLightItemInfo(off.typeId));
-
-  // Só ativa se o jogador estiver segurando um item de luz na mão principal,
-  // OU estiver com a mão principal vazia e um item de luz na mão secundária (para puxar de volta)
-  if (!mainIsLight && !(offIsLight && !main)) {
-    return false;
-  }
-
-  offhandCooldown.set(player.id, now);
-
-  system.run(() => {
-    try {
-      const eqNow = player.getComponent("minecraft:equippable");
-      if (!eqNow) return;
-      const curMain = eqNow.getEquipment(EquipmentSlot.Mainhand);
-      const curOff = eqNow.getEquipment(EquipmentSlot.Offhand);
-
-      eqNow.setEquipment(EquipmentSlot.Offhand, curMain);
-      eqNow.setEquipment(EquipmentSlot.Mainhand, curOff);
-
-      try {
-        player.playSound("armor.equip_generic", { volume: 0.6, pitch: 1.2 });
-      } catch {
-        // ignora
-      }
-    } catch {
-      // ignora
-    }
-  });
-
-  return true;
 }
