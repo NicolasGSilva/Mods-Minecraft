@@ -15,7 +15,7 @@
         }
       },
       "minecraft:display_name": {
-        "value": "item.aneis:jantar_romantico"
+        "value": "Jantar Romântico"
       },
       "minecraft:max_stack_size": 16,
       "minecraft:use_modifiers": {

@@ -1,8 +1,14 @@
-# Anéis do Vínculo — Add-On para Minecraft Bedrock (v2.3.0)
+# Anéis do Vínculo — Add-On para Minecraft Bedrock (v2.3.1)
 
 Add-On completo de **Relacionamento, Cooperação e Família** para **Minecraft Bedrock Edition 1.21+** usando Script API estável (`@minecraft/server 1.14.0` e `@minecraft/server-ui 1.3.0`), **sem necessidade de ativar Beta APIs**.
 
 > **Download pronto para jogar:** [`AneisDoVinculo.mcaddon`](./AneisDoVinculo.mcaddon)
+
+### Correções da `v2.3.1` (Compatibilidade com Actions & Stuff + 10+ Add-Ons)
+- **Novos UUIDs limpos** para evitar conflito com cache antigo do `v2.0.0` no Windows.
+- **`item_texture.json`** atualizado para `"resource_pack_name": "vanilla"` para mesclar corretamente o `atlas.items` junto com `Actions & Stuff` e outros packs.
+- **Nomes legíveis diretos** em todos os 30 itens (`minecraft:display_name`), eliminando definitivamente nomes `item.aneis:...`.
+- **`pack.name`** atualizado para mostrar claramente **`v2.3.1`** na tela do Minecraft.
 
 ### Novidades da `v2.3.0`
 - **Vocações Permanentes do Jovem (Amor ≥ 70):** No Menu do Filho, escolha entre:

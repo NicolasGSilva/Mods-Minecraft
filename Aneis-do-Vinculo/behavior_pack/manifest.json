@@ -3,11 +3,11 @@
   "header": {
     "name": "pack.name",
     "description": "pack.description",
-    "uuid": "38990d08-62f4-4330-ae30-a31ca5ecf750",
+    "uuid": "db2c6548-d78c-4296-86c3-e460b5c0672a",
     "version": [
       2,
       3,
-      0
+      1
     ],
     "min_engine_version": [
       1,
@@ -19,33 +19,33 @@
     {
       "description": "Dados, itens, receitas e entidades dos Anéis do Vínculo",
       "type": "data",
-      "uuid": "36cf396c-3298-4596-a9c5-ae46c32b87a8",
+      "uuid": "e7fffc73-b814-4a33-bbd2-d58be9604570",
       "version": [
         2,
         3,
-        0
+        1
       ]
     },
     {
       "description": "Script API de relacionamentos, buffs, inventário compartilhado e carta de separação",
       "type": "script",
       "language": "javascript",
-      "uuid": "43ff3b4b-6bef-4252-8c0a-492c1c20389d",
+      "uuid": "b55d52c0-b2dd-4ea0-8168-6a98c7ea568f",
       "version": [
         2,
         3,
-        0
+        1
       ],
       "entry": "scripts/main.js"
     }
   ],
   "dependencies": [
     {
-      "uuid": "5bff5d9d-1f41-4b0d-aed5-ba6aed85fe43",
+      "uuid": "36b751bd-bbc0-48c5-978b-da36493d6570",
       "version": [
         2,
         3,
-        0
+        1
       ]
     },
     {

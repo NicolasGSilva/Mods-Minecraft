@@ -15,7 +15,7 @@
         }
       },
       "minecraft:display_name": {
-        "value": "item.aneis:bolo_aniversario"
+        "value": "Bolo de Aniversário"
       },
       "minecraft:max_stack_size": 16,
       "minecraft:glint": true,

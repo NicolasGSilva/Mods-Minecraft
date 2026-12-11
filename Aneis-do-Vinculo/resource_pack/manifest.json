@@ -3,11 +3,11 @@
   "header": {
     "name": "pack.name",
     "description": "pack.description",
-    "uuid": "5bff5d9d-1f41-4b0d-aed5-ba6aed85fe43",
+    "uuid": "36b751bd-bbc0-48c5-978b-da36493d6570",
     "version": [
       2,
       3,
-      0
+      1
     ],
     "min_engine_version": [
       1,
@@ -19,11 +19,11 @@
     {
       "description": "Texturas, modelos e traduções dos Anéis do Vínculo",
       "type": "resources",
-      "uuid": "6f0ee423-71aa-475f-9839-0ead36ee8eb1",
+      "uuid": "76f93220-6cf7-40b7-b3f8-85a24b8d61e5",
       "version": [
         2,
         3,
-        0
+        1
       ]
     }
   ]

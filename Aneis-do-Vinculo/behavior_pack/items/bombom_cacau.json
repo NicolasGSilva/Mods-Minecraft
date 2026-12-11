@@ -15,7 +15,7 @@
         }
       },
       "minecraft:display_name": {
-        "value": "item.aneis:bombom_cacau"
+        "value": "Bombom de Cacau"
       },
       "minecraft:max_stack_size": 16,
       "minecraft:use_modifiers": {

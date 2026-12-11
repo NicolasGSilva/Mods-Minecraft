@@ -14,7 +14,7 @@
         }
       },
       "minecraft:display_name": {
-        "value": "item.aneis:diario_aventuras"
+        "value": "Diário de Aventuras"
       },
       "minecraft:max_stack_size": 16,
       "minecraft:rarity": "rare"

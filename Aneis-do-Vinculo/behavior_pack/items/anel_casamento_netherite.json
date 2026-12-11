@@ -14,7 +14,7 @@
         }
       },
       "minecraft:display_name": {
-        "value": "item.aneis:anel_casamento_netherite"
+        "value": "Anel de Casamento (Netherite)"
       },
       "minecraft:max_stack_size": 1,
       "minecraft:glint": true,

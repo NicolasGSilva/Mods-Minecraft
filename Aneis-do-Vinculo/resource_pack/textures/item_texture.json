@@ -1,36 +1,96 @@
 {
-  "resource_pack_name": "aneis_do_vinculo",
+  "resource_pack_name": "vanilla",
   "texture_name": "atlas.items",
   "texture_data": {
-    "aneis_anel_compromisso": { "textures": "textures/items/anel_compromisso" },
-    "aneis_anel_namoro_ouro": { "textures": "textures/items/anel_namoro_ouro" },
-    "aneis_anel_namoro_ferro": { "textures": "textures/items/anel_namoro_ferro" },
-    "aneis_anel_casamento_diamante": { "textures": "textures/items/anel_casamento_diamante" },
-    "aneis_anel_casamento_netherite": { "textures": "textures/items/anel_casamento_netherite" },
-    "aneis_anel_eterno": { "textures": "textures/items/anel_eterno" },
-    "aneis_carta_separacao": { "textures": "textures/items/carta_separacao" },
-    "aneis_vinculo_casal": { "textures": "textures/items/vinculo_casal" },
-    "aneis_totem_terreno": { "textures": "textures/items/totem_terreno" },
-    "aneis_buque_flores": { "textures": "textures/items/buque_flores" },
-    "aneis_cama_casal": { "textures": "textures/items/cama_casal" },
-    "aneis_cama_filho": { "textures": "textures/items/cama_filho" },
-    "aneis_torta_casal": { "textures": "textures/items/torta_casal" },
-    "aneis_bombom_cacau": { "textures": "textures/items/bombom_cacau" },
-    "aneis_jantar_romantico": { "textures": "textures/items/jantar_romantico" },
-    "aneis_berco_familia": { "textures": "textures/items/berco_familia" },
-    "aneis_carta_amor": { "textures": "textures/items/carta_amor" },
-    "aneis_fogos_coracao": { "textures": "textures/items/fogos_coracao" },
-    "aneis_chocalho": { "textures": "textures/items/chocalho" },
-    "aneis_ursinho_pelucia": { "textures": "textures/items/ursinho_pelucia" },
-    "aneis_carrinho_madeira": { "textures": "textures/items/carrinho_madeira" },
-    "aneis_violao_madeira": { "textures": "textures/items/violao_madeira" },
-    "aneis_diario_aventuras": { "textures": "textures/items/diario_aventuras" },
-    "aneis_medalhao_heroi": { "textures": "textures/items/medalhao_heroi" },
-    "aneis_bolo_aniversario": { "textures": "textures/items/bolo_aniversario" },
-    "aneis_pedra_lar": { "textures": "textures/items/pedra_lar" },
-    "aneis_boneco_teste": { "textures": "textures/items/boneco_teste" },
-    "aneis_espada_filho_prodigo": { "textures": "textures/items/espada_filho_prodigo" },
-    "aneis_altar_casamento": { "textures": "textures/items/altar_casamento" },
-    "aneis_bau_filho": { "textures": "textures/items/bau_filho" }
+    "aneis_anel_compromisso": {
+      "textures": "textures/items/anel_compromisso"
+    },
+    "aneis_anel_namoro_ouro": {
+      "textures": "textures/items/anel_namoro_ouro"
+    },
+    "aneis_anel_namoro_ferro": {
+      "textures": "textures/items/anel_namoro_ferro"
+    },
+    "aneis_anel_casamento_diamante": {
+      "textures": "textures/items/anel_casamento_diamante"
+    },
+    "aneis_anel_casamento_netherite": {
+      "textures": "textures/items/anel_casamento_netherite"
+    },
+    "aneis_anel_eterno": {
+      "textures": "textures/items/anel_eterno"
+    },
+    "aneis_carta_separacao": {
+      "textures": "textures/items/carta_separacao"
+    },
+    "aneis_vinculo_casal": {
+      "textures": "textures/items/vinculo_casal"
+    },
+    "aneis_totem_terreno": {
+      "textures": "textures/items/totem_terreno"
+    },
+    "aneis_buque_flores": {
+      "textures": "textures/items/buque_flores"
+    },
+    "aneis_cama_casal": {
+      "textures": "textures/items/cama_casal"
+    },
+    "aneis_cama_filho": {
+      "textures": "textures/items/cama_filho"
+    },
+    "aneis_torta_casal": {
+      "textures": "textures/items/torta_casal"
+    },
+    "aneis_bombom_cacau": {
+      "textures": "textures/items/bombom_cacau"
+    },
+    "aneis_jantar_romantico": {
+      "textures": "textures/items/jantar_romantico"
+    },
+    "aneis_berco_familia": {
+      "textures": "textures/items/berco_familia"
+    },
+    "aneis_carta_amor": {
+      "textures": "textures/items/carta_amor"
+    },
+    "aneis_fogos_coracao": {
+      "textures": "textures/items/fogos_coracao"
+    },
+    "aneis_chocalho": {
+      "textures": "textures/items/chocalho"
+    },
+    "aneis_ursinho_pelucia": {
+      "textures": "textures/items/ursinho_pelucia"
+    },
+    "aneis_carrinho_madeira": {
+      "textures": "textures/items/carrinho_madeira"
+    },
+    "aneis_violao_madeira": {
+      "textures": "textures/items/violao_madeira"
+    },
+    "aneis_diario_aventuras": {
+      "textures": "textures/items/diario_aventuras"
+    },
+    "aneis_medalhao_heroi": {
+      "textures": "textures/items/medalhao_heroi"
+    },
+    "aneis_bolo_aniversario": {
+      "textures": "textures/items/bolo_aniversario"
+    },
+    "aneis_pedra_lar": {
+      "textures": "textures/items/pedra_lar"
+    },
+    "aneis_boneco_teste": {
+      "textures": "textures/items/boneco_teste"
+    },
+    "aneis_espada_filho_prodigo": {
+      "textures": "textures/items/espada_filho_prodigo"
+    },
+    "aneis_altar_casamento": {
+      "textures": "textures/items/altar_casamento"
+    },
+    "aneis_bau_filho": {
+      "textures": "textures/items/bau_filho"
+    }
   }
 }

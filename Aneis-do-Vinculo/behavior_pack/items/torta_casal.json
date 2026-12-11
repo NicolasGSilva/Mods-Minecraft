@@ -15,7 +15,7 @@
         }
       },
       "minecraft:display_name": {
-        "value": "item.aneis:torta_casal"
+        "value": "Torta de Frutas do Casal"
       },
       "minecraft:max_stack_size": 16,
       "minecraft:use_modifiers": {

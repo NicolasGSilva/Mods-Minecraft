@@ -14,7 +14,7 @@
         }
       },
       "minecraft:display_name": {
-        "value": "item.aneis:boneco_teste"
+        "value": "Boneco de Testes (Criativo)"
       },
       "minecraft:max_stack_size": 1,
       "minecraft:glint": true,

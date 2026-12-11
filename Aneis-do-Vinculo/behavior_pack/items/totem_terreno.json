@@ -14,7 +14,7 @@
         }
       },
       "minecraft:display_name": {
-        "value": "item.aneis:totem_terreno"
+        "value": "Totem de Terreno do Casal"
       },
       "minecraft:max_stack_size": 2,
       "minecraft:glint": true,
