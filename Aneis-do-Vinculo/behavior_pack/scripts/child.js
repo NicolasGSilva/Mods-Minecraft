@@ -606,7 +606,7 @@ async function configureNewborn(player, entity, child) {
 
   const skins = child.gender === "Menino" ? BOY_SKINS : GIRL_SKINS;
   const form = new ModalFormData()
-    .title(`§d👶 Registrar ${child.gender}`)
+    .title(`§5§l Registrar ${child.gender}`)
     .textField(
       `Gênero sorteado: ${child.gender}\nEscolha o nome:`,
       child.gender === "Menino" ? "Ex: Lucas, Miguel..." : "Ex: Sofia, Luna...",
@@ -633,15 +633,15 @@ async function configureNewborn(player, entity, child) {
       );
 
       const approveForm = new MessageFormData()
-        .title("§d👶 Aprovar Nome do Filho")
+        .title("§5§l Aprovar Nome do Filho")
         .body(
           `§f${player.name} §7sugeriu para o(a) nosso(a) §e${child.gender}§7:\n\n` +
             `§7• Nome: §d§l${chosenName}\n` +
             `§r§7• Aparência: §f${skinChoice.label}\n\n` +
             `§fVocê aprova esta escolha?`
         )
-        .button1("§a❤ Aprovar")
-        .button2("§c✖ Recusar");
+        .button1("§2§l Aprovar")
+        .button2("§4§l Recusar");
 
       const appRes = await approveForm.show(partner);
       if (appRes.canceled || appRes.selection !== 0) {
@@ -789,7 +789,7 @@ export async function openChildMenu(player, entity, heldFoodItem = null, consume
     `§7Nome: §d§l${child.name} §r§7(${child.gender})\n` +
     `§7Fase: §e${STAGE_LABELS[child.stage]}\n` +
     `§7Relação: ${persLabel}\n` +
-    `§7Amor: §d❤ ${love}/100 §8(70+ Ama | 0-29 Odeia)\n` +
+    `§7Amor: §d❤ ${love}/100 §7(70+ Ama | 0-29 Odeia)\n` +
     vocLine +
     `§7Vida: §c❤ ${hpText}\n` +
     `§7Crescimento: ${growthLine}\n` +
@@ -798,14 +798,14 @@ export async function openChildMenu(player, entity, heldFoodItem = null, consume
     `§7Tarefa Atual: §b${child.stage === "baby" && child.inCradle ? "No Berço (Imune)" : MODE_LABELS[child.mode]}\n`;
 
   const actions = [];
-  const form = new ActionFormData().title(`§d👶 ${child.name}`).body(body);
+  const form = new ActionFormData().title(`§5§l ${child.name}`).body(body);
 
   if (child.stage === "youth" && affinity === "love" && !child.vocation) {
-    form.button("§6⭐ Escolher Vocação Permanente!");
+    form.button("§6§l⭐ Escolher Vocação Permanente!");
     actions.push("choose_vocation");
   }
 
-  form.button("§d❤ Fazer Carinho (+2 Amor)");
+  form.button("§5§l Fazer Carinho (+2 Amor)");
   actions.push("pet_care");
 
   if (child.stage === "baby") {
@@ -818,33 +818,33 @@ export async function openChildMenu(player, entity, heldFoodItem = null, consume
   }
 
   if (child.stage !== "baby" || !child.inCradle) {
-    form.button("§b👣 Seguir-me");
+    form.button("§1§l Seguir-me");
     actions.push("follow");
 
-    form.button("§e🏠 Ficar em Casa / Patrulhar");
+    form.button("§6§l Ficar em Casa / Patrulhar");
     actions.push("stay");
   }
 
   if (child.stage === "child" || child.stage === "youth") {
-    form.button("§a🌾 Tarefa: Colher / Ajudante (+Velocidade)");
+    form.button("§2§l Tarefa: Colher / Ajudante (+Velocidade)");
     actions.push("helper");
 
-    form.button("§9⛏ Tarefa: Minerar (+Pressa II & Visão Noturna)");
+    form.button("§9 Tarefa: Minerar (+Pressa II & Visão Noturna)");
     actions.push("mine");
   }
 
   if (child.stage === "youth") {
-    form.button("§6🏹 Tarefa: Caçar (+Força somada!)");
+    form.button("§6§l Tarefa: Caçar (+Força somada!)");
     actions.push("hunt");
 
-    form.button("§c🛡 Tarefa: Guardião (+Resistência & +Vida)");
+    form.button("§4§l Tarefa: Guardião (+Resistência & +Vida)");
     actions.push("guardian");
   }
 
-  form.button("§d🏠 Enviar para Casa Agora");
+  form.button("§5§l Enviar para Casa Agora");
   actions.push("send_home");
 
-  form.button("§7Fechar");
+  form.button("§0§lFechar");
   actions.push("close");
 
   let res;
@@ -859,17 +859,17 @@ export async function openChildMenu(player, entity, heldFoodItem = null, consume
 
   if (act === "choose_vocation") {
     const vForm = new ActionFormData()
-      .title(`§6⭐ Vocação de ${child.name}`)
+      .title(`§6§l⭐ Vocação de ${child.name}`)
       .body(
         "§7Escolha a vocação permanente do seu filho(a):\n\n" +
           "§7• §6⚒ Ferreiro: §fConserta periodicamente o item na sua mão (+25 durabilidade).\n" +
           "§7• §5⚗ Alquimista: §fPrepara elixires (Resistência ao Fogo, Regeneração II, Velocidade II).\n" +
           "§7• §b🧭 Explorador: §fFareja Diamantes, Esmeraldas, Ouro e Detritos Ancestrais por perto!"
       )
-      .button("§6⚒ Ferreiro")
-      .button("§5⚗ Alquimista")
-      .button("§b🧭 Explorador")
-      .button("§7Cancelar");
+      .button("§6§l Ferreiro")
+      .button("§5§l Alquimista")
+      .button("§1§l Explorador")
+      .button("§0§lCancelar");
     try {
       const vRes = await vForm.show(player);
       if (vRes.canceled || vRes.selection === undefined || vRes.selection === 3) return;
@@ -1074,14 +1074,14 @@ export function handleChildLowHealth(entity) {
   system.run(async () => {
     try {
       const form = new MessageFormData()
-        .title(`§c⚠ ${child.name} está em perigo!`)
+        .title(`§4§l ${child.name} está em perigo!`)
         .body(
           `§fSeu filho(a) §d${child.name} §festá muito ferido(a) (§c${Math.ceil(health.currentValue)}/${Math.ceil(health.effectiveMax)} HP§f) e pede permissão para §afugir para casa§f!\n\n` +
             `§7• Se você §aaceitar§7, ele(a) volta para casa (§a+10 Amor§7).\n` +
             `§7• Se você §crecusar ou ignorar§7, ele(a) continua tomando dano (§c-15 Amor§7) e pode morrer.`
         )
-        .button1("§a🏠 Permitir Fugir para Casa")
-        .button2("§c⚔ Ficar e Continuar");
+        .button1("§2§l Permitir Fugir para Casa")
+        .button2("§4§l Ficar e Continuar");
 
       const res = await form.show(parent);
       if (!entity.isValid()) return;

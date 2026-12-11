@@ -1,0 +1,23 @@
+{
+  "format_version": "1.21.10",
+  "minecraft:item": {
+    "description": {
+      "identifier": "aneis:cama_casal_cinza",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "aneis_cama_casal_cinza"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "Cama de Casal (Cinza)"
+      },
+      "minecraft:max_stack_size": 1,
+      "minecraft:rarity": "rare"
+    }
+  }
+}

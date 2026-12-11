@@ -110,6 +110,29 @@ export const ITEMS = {
   BONECO_TESTE: "aneis:boneco_teste",
 };
 
+export const COUPLE_BED_ITEMS = {
+  "aneis:cama_casal": "vermelha",
+  "aneis:cama_casal_branca": "branca",
+  "aneis:cama_casal_laranja": "laranja",
+  "aneis:cama_casal_magenta": "magenta",
+  "aneis:cama_casal_azul_claro": "azul_claro",
+  "aneis:cama_casal_amarela": "amarela",
+  "aneis:cama_casal_verde_limao": "verde_limao",
+  "aneis:cama_casal_rosa": "rosa",
+  "aneis:cama_casal_cinza": "cinza",
+  "aneis:cama_casal_cinza_claro": "cinza_claro",
+  "aneis:cama_casal_ciano": "ciano",
+  "aneis:cama_casal_roxa": "roxa",
+  "aneis:cama_casal_azul": "azul",
+  "aneis:cama_casal_marrom": "marrom",
+  "aneis:cama_casal_verde": "verde",
+  "aneis:cama_casal_preta": "preta",
+};
+
+export function isCoupleBedItem(typeId) {
+  return Boolean(COUPLE_BED_ITEMS[typeId]);
+}
+
 export const CHILD_GIFTS = {
   [ITEMS.CHOCALHO]: {
     name: "Chocalho de Madeira",

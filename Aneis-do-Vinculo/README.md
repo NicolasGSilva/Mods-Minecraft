@@ -1,8 +1,15 @@
-# Anéis do Vínculo — Add-On para Minecraft Bedrock (v2.3.1)
+# Anéis do Vínculo — Add-On para Minecraft Bedrock (v2.4.0)
 
 Add-On completo de **Relacionamento, Cooperação e Família** para **Minecraft Bedrock Edition 1.21+** usando Script API estável (`@minecraft/server 1.14.0` e `@minecraft/server-ui 1.3.0`), **sem necessidade de ativar Beta APIs**.
 
 > **Download pronto para jogar:** [`AneisDoVinculo.mcaddon`](./AneisDoVinculo.mcaddon)
+
+### Novidades e Correções da `v2.4.0`
+- **Menus 100% Legíveis (Alto Contraste):** Todos os títulos e botões das UIs foram ajustados para cores escuras em negrito (alto contraste no fundo cinza dos botões), removidos emojis que viravam `□` e removido cinza escuro (`§8`) no fundo preto.
+- **Cama de Casal nas 16 Cores do Minecraft:** Agora você pode tingir a Cama de Casal na bancada com qualquer um dos 16 corantes (`Branca`, `Laranja`, `Magenta`, `Azul Claro`, `Amarela`, `Verde Limão`, `Rosa`, `Cinza`, `Cinza Claro`, `Ciano`, `Roxa`, `Azul`, `Marrom`, `Verde`, `Vermelha`, `Preta`), com estrutura `.mcstructure` na cor real colocada no mundo!
+- **Quebrar a Cama de Casal devolve a Cama de Casal:** Não vira mais cama normal ao quebrar — recolhe as duas camas juntas e devolve o item exato da Cama de Casal na cor escolhida.
+- **Encosta na Parede em Qualquer Direção:** Verifica apenas os 4 blocos que a própria cama ocupa (com auto-rotação e deslocamento automático para encostar rente à parede!).
+- **Novos Ícones 3D de Cama:** Texturas da Cama de Casal (16 cores) e da Cama do Filho redesenhadas em perspectiva isométrica estilo cama vanilla do Minecraft.
 
 ### Correções da `v2.3.1` (Compatibilidade com Actions & Stuff + 10+ Add-Ons)
 - **Novos UUIDs limpos** para evitar conflito com cache antigo do `v2.0.0` no Windows.

@@ -1,0 +1,28 @@
+{
+  "format_version": "1.20.41",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "aneis:recipe_cama_casal_rosa"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "item": "aneis:cama_casal"
+      },
+      {
+        "item": "minecraft:pink_dye"
+      }
+    ],
+    "unlock": [
+      {
+        "item": "aneis:cama_casal"
+      }
+    ],
+    "result": {
+      "item": "aneis:cama_casal_rosa",
+      "count": 1
+    }
+  }
+}

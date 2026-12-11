@@ -1,5 +1,5 @@
 import { world, system, ItemStack } from "@minecraft/server";
-import { CONFIG, ITEMS, RINGS } from "./config.js";
+import { CONFIG, ITEMS, RINGS, COUPLE_BED_ITEMS } from "./config.js";
 import {
   getRelationship,
   getAllTotems,
@@ -160,7 +160,54 @@ export function findCoupleBedAt(dimensionId, loc) {
   return null;
 }
 
-export function placeCoupleBed(player, block, consumeItemFn) {
+function isReplaceableBlock(b) {
+  if (!b) return false;
+  if (b.isAir) return true;
+  const id = b.typeId;
+  return (
+    id === "minecraft:tallgrass" ||
+    id === "minecraft:short_grass" ||
+    id === "minecraft:fern" ||
+    id === "minecraft:snow_layer" ||
+    id === "minecraft:carpet"
+  );
+}
+
+function getBedPlacementCandidates(baseX, baseY, baseZ, viewDir) {
+  // Determina a rotação principal pela direção que o jogador está olhando
+  const ax = Math.abs(viewDir.x);
+  const az = Math.abs(viewDir.z);
+
+  let rot = "0_degrees";
+  if (az >= ax) {
+    rot = viewDir.z < 0 ? "0_degrees" : "180_degrees";
+  } else {
+    rot = viewDir.x > 0 ? "90_degrees" : "270_degrees";
+  }
+
+  // Como a estrutura é 2x1x2, testa encaixar exatamente no bloco clicado e deslocamentos (-1 em X ou Z)
+  // para permitir encostar direto na parede de qualquer lado!
+  const offsets = [
+    [0, 0],
+    [-1, 0],
+    [0, -1],
+    [-1, -1],
+  ];
+  return offsets.map(([ox, oz]) => ({
+    originX: baseX + ox,
+    originY: baseY,
+    originZ: baseZ + oz,
+    rot,
+    blocks: [
+      { x: baseX + ox, y: baseY, z: baseZ + oz },
+      { x: baseX + ox + 1, y: baseY, z: baseZ + oz },
+      { x: baseX + ox, y: baseY, z: baseZ + oz + 1 },
+      { x: baseX + ox + 1, y: baseY, z: baseZ + oz + 1 },
+    ],
+  }));
+}
+
+export function placeCoupleBed(player, block, itemId, consumeItemFn) {
   const rel = getRelationship(player.id);
   if (!rel) {
     player.sendMessage("§c[Cama de Casal] Você precisa estar em um relacionamento para colocar a Cama de Casal!");
@@ -171,43 +218,69 @@ export function placeCoupleBed(player, block, consumeItemFn) {
   const x = Math.floor(block.location.x);
   const y = Math.floor(block.location.y) + 1;
   const z = Math.floor(block.location.z);
+  const viewDir = player.getViewDirection();
 
-  // Verifica se há espaço livre 2x2 (duas camas lado a lado apontando para Norte -Z)
-  const needed = [
-    { x, y, z },
-    { x, y, z: z - 1 },
-    { x: x + 1, y, z },
-    { x: x + 1, y, z: z - 1 },
-  ];
-
-  for (const pos of needed) {
-    const b = dim.getBlock(pos);
-    if (!b || (!b.isAir && b.typeId !== "minecraft:tallgrass" && b.typeId !== "minecraft:short_grass")) {
-      player.sendMessage(
-        "§c[Cama de Casal] Precisa de um espaço livre de 2x2 blocos acima deste ponto para colocar as duas camas juntas!"
-      );
-      return;
+  // Testa apenas os 4 blocos que a cama ocupa (permite encostar direto na parede!)
+  const candidates = getBedPlacementCandidates(x, y, z, viewDir);
+  let chosen = null;
+  for (const cand of candidates) {
+    let ok = true;
+    for (const pos of cand.blocks) {
+      const b = dim.getBlock(pos);
+      if (!isReplaceableBlock(b)) {
+        ok = false;
+        break;
+      }
     }
+    if (ok) {
+      chosen = cand;
+      break;
+    }
+  }
+
+  if (!chosen) {
+    player.sendMessage(
+      "§c[Cama de Casal] Precisa de um espaço livre de 2x2 blocos para a cama (pode ser encostada na parede!)."
+    );
+    return;
   }
 
   if (!consumeItemFn()) return;
 
-  // Posiciona duas camas lado a lado (direction 2 = Norte, foot em z, head em z-1)
+  const colorSlug = COUPLE_BED_ITEMS[itemId] || "vermelha";
+  let placed = false;
+
   try {
-    dim.runCommand(`setblock ${x} ${y} ${z} bed ["direction"=2,"head_piece_bit"=false]`);
-    dim.runCommand(`setblock ${x} ${y} ${z - 1} bed ["direction"=2,"head_piece_bit"=true]`);
-    dim.runCommand(`setblock ${x + 1} ${y} ${z} bed ["direction"=2,"head_piece_bit"=false]`);
-    dim.runCommand(`setblock ${x + 1} ${y} ${z - 1} bed ["direction"=2,"head_piece_bit"=true]`);
+    dim.runCommand(
+      `structure load aneis:cama_${colorSlug} ${chosen.originX} ${chosen.originY} ${chosen.originZ} ${chosen.rot}`
+    );
+    placed = true;
   } catch {
-    player.sendMessage("§c[Cama de Casal] Erro ao posicionar a cama. Tente em um terreno plano.");
+    // Fallback para setblock se structure load falhar
+    try {
+      const ox = chosen.originX;
+      const oy = chosen.originY;
+      const oz = chosen.originZ;
+      dim.runCommand(`setblock ${ox} ${oy} ${oz + 1} bed ["direction"=2,"head_piece_bit"=false]`);
+      dim.runCommand(`setblock ${ox} ${oy} ${oz} bed ["direction"=2,"head_piece_bit"=true]`);
+      dim.runCommand(`setblock ${ox + 1} ${oy} ${oz + 1} bed ["direction"=2,"head_piece_bit"=false]`);
+      dim.runCommand(`setblock ${ox + 1} ${oy} ${oz} bed ["direction"=2,"head_piece_bit"=true]`);
+      placed = true;
+    } catch {}
+  }
+
+  if (!placed) {
+    player.sendMessage("§c[Cama de Casal] Não foi possível posicionar a cama aqui.");
     return;
   }
 
   setCoupleBed(rel.coupleId, {
     coupleId: rel.coupleId,
+    itemId: itemId || ITEMS.CAMA_CASAL,
+    colorSlug,
     dimensionId: dim.id,
-    blocks: needed,
-    center: { x: x + 1, y, z },
+    blocks: chosen.blocks,
+    center: { x: chosen.originX + 1, y: chosen.originY, z: chosen.originZ + 1 },
   });
 
   try {
@@ -216,6 +289,38 @@ export function placeCoupleBed(player, block, consumeItemFn) {
   player.sendMessage(
     "§d[Cama de Casal] §aCama de Casal colocada! Apenas vocês dois podem dormir nela e ao acordar ganharão §bVelocidade I §apelo dia inteiro."
   );
+}
+
+export function breakCoupleBed(player, block) {
+  const bed = findCoupleBedAt(block.dimension.id, block.location);
+  if (!bed) return false;
+
+  const dim = block.dimension;
+  const dropItemId = bed.itemId || ITEMS.CAMA_CASAL;
+
+  // Remove todos os 4 blocos sem dropar cama vanilla
+  for (const pos of bed.blocks || []) {
+    try {
+      const b = dim.getBlock(pos);
+      if (b && b.typeId === "minecraft:bed") {
+        b.setType("minecraft:air");
+      }
+    } catch {}
+  }
+
+  setCoupleBed(bed.coupleId, undefined);
+
+  try {
+    dim.spawnItem(new ItemStack(dropItemId, 1), {
+      x: block.location.x + 0.5,
+      y: block.location.y + 0.5,
+      z: block.location.z + 0.5,
+    });
+    player.playSound("dig.wood");
+  } catch {}
+
+  player.sendMessage("§d[Cama de Casal] §eCama de Casal recolhida!");
+  return true;
 }
 
 export function tickCoupleBeds(players) {

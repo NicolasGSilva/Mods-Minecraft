@@ -29,8 +29,8 @@ export async function showRingProposalForm(target, proposer, ringInfo, isUpgrade
         `${ringInfo.color}§l${ringInfo.name}\n§r§7${ringInfo.description}\n\n` +
         `§eAtenção: §fAnéis aceitos não podem ser removidos manualmente (apenas com uma Carta de Separação).`
     )
-    .button1("§a❤ Aceitar Anel")
-    .button2("§c✖ Recusar");
+    .button1("§2§l Aceitar Anel")
+    .button2("§4§l Recusar");
 
   try {
     const res = await form.show(target);
@@ -47,15 +47,15 @@ export async function showSeparationConfirmForm(initiator, partnerName, isOfflin
     : "";
 
   const form = new MessageFormData()
-    .title("§c💔 Carta de Separação")
+    .title("§4§l Carta de Separação")
     .body(
       `§fVocê tem certeza que deseja entregar a §cCarta de Separação §fpara §e${partnerName}§f?\n\n` +
         `§7• O vínculo e os anéis de ambos serão removidos.\n` +
         `§7• §c${partnerName} §7ficará com metade da vida e da fome por §e${CONFIG.SEPARATION_DAYS} dias §7(a menos que derrote §e${CONFIG.REDEMPTION_KILLS_REQUIRED} mobs hostis §7para conquistar o buff eterno).` +
         offlineNote
     )
-    .button1("§c💔 Confirmar Separação")
-    .button2("§7Cancelar");
+    .button1("§4§l Confirmar Separação")
+    .button2("§0§lCancelar");
 
   try {
     const res = await form.show(initiator);
@@ -89,7 +89,7 @@ function formatDimensionName(dimId) {
 
 function getPartnerTrackerInfo(player, partner) {
   if (!partner || !partner.isValid()) {
-    return { status: "§7Offline", locationLine: "§7Localização: §8Indisponível (offline)" };
+    return { status: "§7Offline", locationLine: "§7Localização: §7Indisponível (offline)" };
   }
   if (partner.dimension.id !== player.dimension.id) {
     const dimName = formatDimensionName(partner.dimension.id);
@@ -147,9 +147,9 @@ export async function showCoupleMenu(player) {
     body += "§7Para iniciar um vínculo, crie um Anel na bancada e interaja com outro jogador segurando o anel.";
 
     const infoForm = new ActionFormData()
-      .title("§d💍 Vínculo do Casal")
+      .title("§5§l Vínculo do Casal")
       .body(body)
-      .button("§7Fechar");
+      .button("§0§lFechar");
     try {
       await infoForm.show(player);
     } catch {}
@@ -178,7 +178,7 @@ export async function showCoupleMenu(player) {
     `§7Juntos há: §e${daysLabel} no Minecraft\n` +
     `§7Anel Equipado: ${ring ? ring.color + ring.name : rel.ringType}\n` +
     `§7Efeito: §f${ring ? ring.description : ""}\n\n` +
-    `§7Totens de Terreno: §e${totems.length}/${CONFIG.MAX_TOTEMS_PER_COUPLE} §7| Cama de Casal: ${bed ? "§aAtiva" : "§8Não colocada"}\n` +
+    `§7Totens de Terreno: §e${totems.length}/${CONFIG.MAX_TOTEMS_PER_COUPLE} §7| Cama de Casal: ${bed ? "§aAtiva" : "§7Não colocada"}\n` +
     `§7Filhos (${children.length}/${CONFIG.MAX_CHILDREN_PER_COUPLE}): §d${childrenNames}\n`;
 
   if (redeemed) {
@@ -186,7 +186,7 @@ export async function showCoupleMenu(player) {
   }
 
   const actions = [];
-  const form = new ActionFormData().title("§d💍 Menu do Casal").body(body);
+  const form = new ActionFormData().title("§5§l Menu do Casal").body(body);
 
   if (ring && ring.vaultSlots > 0) {
     const open = isVaultOpenForCouple(rel.coupleId);
@@ -198,25 +198,25 @@ export async function showCoupleMenu(player) {
     actions.push("open_vault");
 
     if (open) {
-      form.button("§7🔒 Salvar e Fechar Inventário do Casal");
+      form.button("§0§l Salvar e Fechar Inventário do Casal");
       actions.push("close_vault");
     }
   }
 
   if (ring && ring.canSummon) {
-    form.button("§b⚡ Invocar Parceiro (Emergência < 50% vida)");
+    form.button("§1§l Invocar Parceiro (Emergência < 50% vida)");
     actions.push("summon_partner");
   }
 
-  form.button("§e📖 Álbum de Memórias do Casal");
+  form.button("§6§l Álbum de Memórias do Casal");
   actions.push("album");
 
   if (player.hasTag("aneis_admin")) {
-    form.button("§6🛠 Painel Admin / Testes Rápidos");
+    form.button("§6§l Painel Admin / Testes Rápidos");
     actions.push("admin");
   }
 
-  form.button("§7Fechar");
+  form.button("§0§lFechar");
   actions.push("close");
 
   let res;
@@ -265,9 +265,9 @@ async function showMemoryAlbum(player, rel, daysLabel, children) {
     `§7Filhos:\n${childrenDetails}`;
 
   const form = new ActionFormData()
-    .title("§e📖 Álbum de Memórias")
+    .title("§6§l Álbum de Memórias")
     .body(body)
-    .button("§7Voltar");
+    .button("§0§lVoltar");
 
   try {
     await form.show(player);
@@ -276,17 +276,17 @@ async function showMemoryAlbum(player, rel, daysLabel, children) {
 
 async function showAdminTestPanel(player, rel) {
   const form = new ActionFormData()
-    .title("§6🛠 Painel Admin / Testes")
+    .title("§6§l Painel Admin / Testes")
     .body(
       "§7Ferramentas rápidas para testar mecânicas de longo prazo.\n" +
-        "§8(Visível apenas com a tag §faneis_admin§8)"
+        "§7(Visível apenas com a tag §faneis_admin§7)"
     )
-    .button("§e⏩ Avançar +25 dias juntos (Aniversário)")
-    .button("§b⏩ Avançar +100 dias casados (Anel Eterno)")
-    .button("§a👶 Avançar +30 dias crescimento dos filhos")
-    .button("§d❤ Filhos: +30 de Amor")
-    .button("§c⚡ Filhos: -30 de Amor (Testar Revoltado)")
-    .button("§7Fechar");
+    .button("§6§l⏩ Avançar +25 dias juntos (Aniversário)")
+    .button("§1§l⏩ Avançar +100 dias casados (Anel Eterno)")
+    .button("§2§l Avançar +30 dias crescimento dos filhos")
+    .button("§5§l Filhos: +30 de Amor")
+    .button("§4§l Filhos: -30 de Amor (Testar Revoltado)")
+    .button("§0§lFechar");
 
   let res;
   try {
@@ -390,7 +390,7 @@ export function trySummonPartner(player, rel) {
 
 export async function showTestDummyMenu(player, dummyEntity, onSimulateReceiveSeparation, onRemoveDummy) {
   const form = new ActionFormData()
-    .title("§e🧪 Parceiro de Testes")
+    .title("§6§l Parceiro de Testes")
     .body(
       "§7Use este boneco exclusivo do Criativo para testar todas as mecânicas solo:\n\n" +
         "§7• Clique segurando um §dAnel §7para vincular/evoluir\n" +
@@ -398,9 +398,9 @@ export async function showTestDummyMenu(player, dummyEntity, onSimulateReceiveSe
         "§7• Clique segurando §dBuquê §7ou §cCarta de Separação\n" +
         "§7• Aprovação automática ao nomear seu §dFilho\n"
     )
-    .button("§c💔 Simular Receber Carta de Separação (em MIM)")
-    .button("§7🗑 Remover Boneco de Testes")
-    .button("§7Fechar");
+    .button("§4§l Simular Receber Carta de Separação (em MIM)")
+    .button("§0§l Remover Boneco de Testes")
+    .button("§0§lFechar");
 
   try {
     const res = await form.show(player);
@@ -415,7 +415,7 @@ export async function showTestDummyMenu(player, dummyEntity, onSimulateReceiveSe
 
 export async function showLoveLetterForm(player, partnerName) {
   const form = new ModalFormData()
-    .title("§d💌 Carta de Amor")
+    .title("§5§l Carta de Amor")
     .textField(`Escreva uma mensagem para ${partnerName}:`, "Ex: Te amo! Vamos minerar juntos?", "");
 
   try {

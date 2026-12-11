@@ -91,6 +91,51 @@
     },
     "aneis_bau_filho": {
       "textures": "textures/items/bau_filho"
+    },
+    "aneis_cama_casal_branca": {
+      "textures": "textures/items/cama_casal_branca"
+    },
+    "aneis_cama_casal_laranja": {
+      "textures": "textures/items/cama_casal_laranja"
+    },
+    "aneis_cama_casal_magenta": {
+      "textures": "textures/items/cama_casal_magenta"
+    },
+    "aneis_cama_casal_azul_claro": {
+      "textures": "textures/items/cama_casal_azul_claro"
+    },
+    "aneis_cama_casal_amarela": {
+      "textures": "textures/items/cama_casal_amarela"
+    },
+    "aneis_cama_casal_verde_limao": {
+      "textures": "textures/items/cama_casal_verde_limao"
+    },
+    "aneis_cama_casal_rosa": {
+      "textures": "textures/items/cama_casal_rosa"
+    },
+    "aneis_cama_casal_cinza": {
+      "textures": "textures/items/cama_casal_cinza"
+    },
+    "aneis_cama_casal_cinza_claro": {
+      "textures": "textures/items/cama_casal_cinza_claro"
+    },
+    "aneis_cama_casal_ciano": {
+      "textures": "textures/items/cama_casal_ciano"
+    },
+    "aneis_cama_casal_roxa": {
+      "textures": "textures/items/cama_casal_roxa"
+    },
+    "aneis_cama_casal_azul": {
+      "textures": "textures/items/cama_casal_azul"
+    },
+    "aneis_cama_casal_marrom": {
+      "textures": "textures/items/cama_casal_marrom"
+    },
+    "aneis_cama_casal_verde": {
+      "textures": "textures/items/cama_casal_verde"
+    },
+    "aneis_cama_casal_preta": {
+      "textures": "textures/items/cama_casal_preta"
     }
   }
 }

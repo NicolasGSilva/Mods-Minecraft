@@ -1,5 +1,5 @@
 import { world, system, ItemStack, EquipmentSlot } from "@minecraft/server";
-import { CONFIG, ITEMS, RINGS, CHILD_GIFTS, COUPLE_CONSUMABLES, isRingItem, HOSTILE_MOBS } from "./config.js";
+import { CONFIG, ITEMS, RINGS, CHILD_GIFTS, COUPLE_CONSUMABLES, isRingItem, isCoupleBedItem, HOSTILE_MOBS } from "./config.js";
 import {
   makeCoupleId,
   getRelationship,
@@ -41,6 +41,7 @@ import {
   pickupLandTotem,
   findCoupleBedAt,
   placeCoupleBed,
+  breakCoupleBed,
   placeChildBed,
   tickCoupleBeds,
   getHomeLocationForCouple,
@@ -193,7 +194,7 @@ world.afterEvents.entitySpawn.subscribe((ev) => {
   } catch {}
 });
 
-// ===== Proteção de Cama de Casal Exclusiva =====
+// ===== Proteção e Quebra da Cama de Casal (devolve o item Cama de Casal, não cama normal!) =====
 
 world.beforeEvents.playerInteractWithBlock.subscribe((ev) => {
   const { player, block } = ev;
@@ -211,7 +212,28 @@ world.beforeEvents.playerInteractWithBlock.subscribe((ev) => {
   }
 });
 
-// ===== Colocação de Totem de Terreno, Cama de Casal e Berço da Família =====
+world.beforeEvents.playerBreakBlock.subscribe((ev) => {
+  const { player, block } = ev;
+  if (!block || block.typeId !== "minecraft:bed") return;
+
+  const bed = findCoupleBedAt(block.dimension.id, block.location);
+  if (!bed) return;
+
+  ev.cancel = true;
+  const rel = getRelationship(player.id);
+  if (!rel || rel.coupleId !== bed.coupleId) {
+    system.run(() => {
+      player.sendMessage("§c[Cama de Casal] Apenas o casal dono desta cama pode quebrá-la!");
+    });
+    return;
+  }
+
+  system.run(() => {
+    breakCoupleBed(player, block);
+  });
+});
+
+// ===== Colocação de Totem de Terreno, Cama de Casal (16 cores), Cama do Filho, Altar, Baú e Berço =====
 
 world.beforeEvents.itemUseOn.subscribe((ev) => {
   const { source: player, block, itemStack } = ev;
@@ -225,10 +247,11 @@ world.beforeEvents.itemUseOn.subscribe((ev) => {
     return;
   }
 
-  if (itemStack.typeId === ITEMS.CAMA_CASAL) {
+  if (isCoupleBedItem(itemStack.typeId)) {
     ev.cancel = true;
+    const bedItemId = itemStack.typeId;
     system.run(() => {
-      placeCoupleBed(player, block, () => consumeMainhandItem(player, ITEMS.CAMA_CASAL));
+      placeCoupleBed(player, block, bedItemId, () => consumeMainhandItem(player, bedItemId));
     });
     return;
   }
