@@ -1,0 +1,23 @@
+{
+  "format_version": "1.21.10",
+  "minecraft:item": {
+    "description": {
+      "identifier": "spacecontrol:rick_morty_portal_gun",
+      "menu_category": {
+        "category": "equipment"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "spacecontrol_rick_morty_portal_gun"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "item.spacecontrol:rick_morty_portal_gun"
+      },
+      "minecraft:max_stack_size": 1,
+      "minecraft:rarity": "epic"
+    }
+  }
+}

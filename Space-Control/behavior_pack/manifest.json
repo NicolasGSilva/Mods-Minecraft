@@ -1,0 +1,40 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "pack.name",
+    "description": "pack.description",
+    "uuid": "c4a81f10-9e32-4b7d-a511-100000000001",
+    "version": [1, 0, 0],
+    "min_engine_version": [1, 21, 10]
+  },
+  "modules": [
+    {
+      "description": "Space-Control v1.0.0 - Itens, Receitas e Entidades de Portal",
+      "type": "data",
+      "uuid": "c4a81f10-9e32-4b7d-a511-100000000002",
+      "version": [1, 0, 0]
+    },
+    {
+      "description": "Space-Control v1.0.0 - Script API de Portais, Registro Único e The World",
+      "type": "script",
+      "language": "javascript",
+      "uuid": "c4a81f10-9e32-4b7d-a511-100000000003",
+      "version": [1, 0, 0],
+      "entry": "scripts/main.js"
+    }
+  ],
+  "dependencies": [
+    {
+      "uuid": "c4a81f10-9e32-4b7d-a511-200000000001",
+      "version": [1, 0, 0]
+    },
+    {
+      "module_name": "@minecraft/server",
+      "version": "1.14.0"
+    },
+    {
+      "module_name": "@minecraft/server-ui",
+      "version": "1.3.0"
+    }
+  ]
+}

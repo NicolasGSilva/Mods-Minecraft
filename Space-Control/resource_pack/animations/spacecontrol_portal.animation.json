@@ -1,0 +1,53 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.spacecontrol.portal.pulse_vertical": {
+      "loop": true,
+      "bones": {
+        "portal_root": {
+          "scale": [
+            "1.0 + math.sin(q.life_time * 200) * 0.035",
+            "1.0 + math.cos(q.life_time * 200) * 0.035",
+            1.0
+          ]
+        },
+        "portal_swirl": {
+          "rotation": [
+            0.0,
+            0.0,
+            "q.life_time * 75.0"
+          ],
+          "scale": [
+            0.92,
+            0.92,
+            1.0
+          ]
+        }
+      }
+    },
+    "animation.spacecontrol.portal.pulse_horizontal": {
+      "loop": true,
+      "bones": {
+        "portal_root": {
+          "scale": [
+            "1.0 + math.sin(q.life_time * 200) * 0.035",
+            1.0,
+            "1.0 + math.cos(q.life_time * 200) * 0.035"
+          ]
+        },
+        "portal_swirl": {
+          "rotation": [
+            0.0,
+            "q.life_time * 75.0",
+            0.0
+          ],
+          "scale": [
+            0.92,
+            1.0,
+            0.92
+          ]
+        }
+      }
+    }
+  }
+}

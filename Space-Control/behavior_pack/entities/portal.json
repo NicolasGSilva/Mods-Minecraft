@@ -1,0 +1,100 @@
+{
+  "format_version": "1.21.10",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "spacecontrol:portal",
+      "is_spawnable": false,
+      "is_summonable": true,
+      "is_experimental": false
+    },
+    "component_groups": {
+      "spacecontrol:blue": {
+        "minecraft:variant": { "value": 0 }
+      },
+      "spacecontrol:orange": {
+        "minecraft:variant": { "value": 1 }
+      },
+      "spacecontrol:red": {
+        "minecraft:variant": { "value": 2 }
+      },
+      "spacecontrol:purple": {
+        "minecraft:variant": { "value": 3 }
+      },
+      "spacecontrol:green": {
+        "minecraft:variant": { "value": 4 }
+      },
+      "spacecontrol:vertical": {
+        "minecraft:mark_variant": { "value": 0 }
+      },
+      "spacecontrol:horizontal": {
+        "minecraft:mark_variant": { "value": 1 }
+      }
+    },
+    "components": {
+      "minecraft:type_family": {
+        "family": ["spacecontrol_portal", "inanimate"]
+      },
+      "minecraft:collision_box": {
+        "width": 0.1,
+        "height": 0.1
+      },
+      "minecraft:physics": {
+        "has_gravity": false,
+        "has_collision": false
+      },
+      "minecraft:pushable": {
+        "is_pushable": false,
+        "is_pushable_by_piston": false
+      },
+      "minecraft:damage_sensor": {
+        "triggers": [
+          {
+            "cause": "all",
+            "deals_damage": false
+          }
+        ]
+      },
+      "minecraft:knockback_resistance": {
+        "value": 1.0
+      },
+      "minecraft:fire_immune": {},
+      "minecraft:persistent": {},
+      "minecraft:variant": {
+        "value": 0
+      },
+      "minecraft:mark_variant": {
+        "value": 0
+      }
+    },
+    "events": {
+      "spacecontrol:set_blue": {
+        "remove": { "component_groups": ["spacecontrol:orange", "spacecontrol:red", "spacecontrol:purple", "spacecontrol:green"] },
+        "add": { "component_groups": ["spacecontrol:blue"] }
+      },
+      "spacecontrol:set_orange": {
+        "remove": { "component_groups": ["spacecontrol:blue", "spacecontrol:red", "spacecontrol:purple", "spacecontrol:green"] },
+        "add": { "component_groups": ["spacecontrol:orange"] }
+      },
+      "spacecontrol:set_red": {
+        "remove": { "component_groups": ["spacecontrol:blue", "spacecontrol:orange", "spacecontrol:purple", "spacecontrol:green"] },
+        "add": { "component_groups": ["spacecontrol:red"] }
+      },
+      "spacecontrol:set_purple": {
+        "remove": { "component_groups": ["spacecontrol:blue", "spacecontrol:orange", "spacecontrol:red", "spacecontrol:green"] },
+        "add": { "component_groups": ["spacecontrol:purple"] }
+      },
+      "spacecontrol:set_green": {
+        "remove": { "component_groups": ["spacecontrol:blue", "spacecontrol:orange", "spacecontrol:red", "spacecontrol:purple"] },
+        "add": { "component_groups": ["spacecontrol:green"] }
+      },
+      "spacecontrol:set_vertical": {
+        "remove": { "component_groups": ["spacecontrol:horizontal"] },
+        "add": { "component_groups": ["spacecontrol:vertical"] }
+      },
+      "spacecontrol:set_horizontal": {
+        "remove": { "component_groups": ["spacecontrol:vertical"] },
+        "add": { "component_groups": ["spacecontrol:horizontal"] }
+      }
+    }
+  }
+}

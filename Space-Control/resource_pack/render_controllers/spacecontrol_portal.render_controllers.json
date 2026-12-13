@@ -1,0 +1,31 @@
+{
+  "format_version": "1.8.0",
+  "render_controllers": {
+    "controller.render.spacecontrol_portal": {
+      "arrays": {
+        "geometries": {
+          "Array.geos": [
+            "Geometry.vertical",
+            "Geometry.horizontal"
+          ]
+        },
+        "textures": {
+          "Array.skins": [
+            "Texture.blue",
+            "Texture.orange",
+            "Texture.red",
+            "Texture.purple",
+            "Texture.green"
+          ]
+        }
+      },
+      "geometry": "Array.geos[query.mark_variant]",
+      "materials": [
+        { "*": "Material.default" }
+      ],
+      "textures": [
+        "Array.skins[query.variant]"
+      ]
+    }
+  }
+}

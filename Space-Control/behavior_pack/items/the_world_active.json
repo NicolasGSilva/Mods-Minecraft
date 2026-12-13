@@ -1,0 +1,24 @@
+{
+  "format_version": "1.21.10",
+  "minecraft:item": {
+    "description": {
+      "identifier": "spacecontrol:the_world_active",
+      "menu_category": {
+        "category": "none"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "spacecontrol_the_world_active"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "item.spacecontrol:the_world_active"
+      },
+      "minecraft:max_stack_size": 1,
+      "minecraft:rarity": "epic",
+      "minecraft:glint": true
+    }
+  }
+}

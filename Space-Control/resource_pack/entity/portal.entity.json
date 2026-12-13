@@ -1,0 +1,35 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "spacecontrol:portal",
+      "materials": {
+        "default": "entity_alphablend"
+      },
+      "textures": {
+        "blue": "textures/entity/portal_blue",
+        "orange": "textures/entity/portal_orange",
+        "red": "textures/entity/portal_red",
+        "purple": "textures/entity/portal_purple",
+        "green": "textures/entity/portal_green"
+      },
+      "geometry": {
+        "vertical": "geometry.spacecontrol.portal_vertical",
+        "horizontal": "geometry.spacecontrol.portal_horizontal"
+      },
+      "animations": {
+        "pulse_vertical": "animation.spacecontrol.portal.pulse_vertical",
+        "pulse_horizontal": "animation.spacecontrol.portal.pulse_horizontal"
+      },
+      "scripts": {
+        "animate": [
+          { "pulse_vertical": "query.mark_variant == 0" },
+          { "pulse_horizontal": "query.mark_variant == 1" }
+        ]
+      },
+      "render_controllers": [
+        "controller.render.spacecontrol_portal"
+      ]
+    }
+  }
+}

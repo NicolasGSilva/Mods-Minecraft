@@ -1,0 +1,26 @@
+{
+  "format_version": "1.20.41",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "spacecontrol:recipe_nether_portal_gun"
+    },
+    "tags": ["crafting_table"],
+    "pattern": [
+      "BBD",
+      "BED",
+      "BD "
+    ],
+    "key": {
+      "B": { "item": "minecraft:blaze_rod" },
+      "D": { "item": "minecraft:diamond" },
+      "E": { "item": "minecraft:ender_eye" }
+    },
+    "unlock": [
+      { "item": "minecraft:blaze_rod" }
+    ],
+    "result": {
+      "item": "spacecontrol:nether_portal_gun",
+      "count": 1
+    }
+  }
+}

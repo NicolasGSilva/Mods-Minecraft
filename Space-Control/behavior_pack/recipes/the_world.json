@@ -1,0 +1,25 @@
+{
+  "format_version": "1.20.41",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "spacecontrol:recipe_the_world"
+    },
+    "tags": ["crafting_table"],
+    "pattern": [
+      "GGG",
+      "GEG",
+      "GGG"
+    ],
+    "key": {
+      "G": { "item": "minecraft:gold_ingot" },
+      "E": { "item": "minecraft:ender_eye" }
+    },
+    "unlock": [
+      { "item": "minecraft:ender_eye" }
+    ],
+    "result": {
+      "item": "spacecontrol:the_world",
+      "count": 1
+    }
+  }
+}

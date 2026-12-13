@@ -1,0 +1,61 @@
+{
+  "format_version": "1.10.0",
+  "particle_effect": {
+    "description": {
+      "identifier": "spacecontrol:portal_beam_orange",
+      "basic_render_parameters": {
+        "material": "particles_blend",
+        "texture": "textures/particle/spacecontrol_particles"
+      }
+    },
+    "components": {
+      "minecraft:emitter_rate_instant": {
+        "num_particles": 2
+      },
+      "minecraft:emitter_lifetime_once": {
+        "active_time": 0.1
+      },
+      "minecraft:emitter_shape_point": {
+        "offset": [
+          0,
+          0,
+          0
+        ]
+      },
+      "minecraft:particle_lifetime_expression": {
+        "max_lifetime": 0.35
+      },
+      "minecraft:particle_initial_speed": 0.15,
+      "minecraft:particle_motion_dynamic": {
+        "linear_drag_coefficient": 4.0
+      },
+      "minecraft:particle_appearance_billboard": {
+        "size": [
+          "0.14 * (1 - variable.particle_age / variable.particle_lifetime)",
+          "0.14 * (1 - variable.particle_age / variable.particle_lifetime)"
+        ],
+        "facing_camera_mode": "lookat_xyz",
+        "uv": {
+          "texture_width": 64,
+          "texture_height": 64,
+          "uv": [
+            0,
+            0
+          ],
+          "uv_size": [
+            16,
+            16
+          ]
+        }
+      },
+      "minecraft:particle_appearance_tinting": {
+        "color": [
+          1.0,
+          0.58,
+          0.1,
+          0.95
+        ]
+      }
+    }
+  }
+}

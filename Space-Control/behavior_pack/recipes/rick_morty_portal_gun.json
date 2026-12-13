@@ -1,0 +1,26 @@
+{
+  "format_version": "1.20.41",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "spacecontrol:recipe_rick_morty_portal_gun"
+    },
+    "tags": ["crafting_table"],
+    "pattern": [
+      "SPS",
+      "SNS",
+      " N "
+    ],
+    "key": {
+      "S": { "item": "minecraft:end_stone" },
+      "P": { "item": "minecraft:ender_pearl" },
+      "N": { "item": "minecraft:netherite_ingot" }
+    },
+    "unlock": [
+      { "item": "minecraft:netherite_ingot" }
+    ],
+    "result": {
+      "item": "spacecontrol:rick_morty_portal_gun",
+      "count": 1
+    }
+  }
+}

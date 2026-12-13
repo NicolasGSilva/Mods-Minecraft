@@ -1,0 +1,10 @@
+pack.name=Space-Control v1.0.0 (Resource Pack)
+pack.description=3D models, icons, animated portals, particles, and time-stop atmosphere for Space-Control.
+
+item.spacecontrol:portal_gun=Portal Gun
+item.spacecontrol:nether_portal_gun=Nether Portal Gun
+item.spacecontrol:rick_morty_portal_gun=Rick & Morty Portal Gun
+item.spacecontrol:the_world=The World
+item.spacecontrol:the_world_active=The World (Active)
+
+entity.spacecontrol:portal.name=Dimensional Portal

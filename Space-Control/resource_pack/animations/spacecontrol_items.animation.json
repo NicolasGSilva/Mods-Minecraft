@@ -1,0 +1,115 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.spacecontrol.gun.hold_third_person": {
+      "loop": true,
+      "bones": {
+        "item": {
+          "position": [
+            0.0,
+            23.0,
+            -1.0
+          ],
+          "rotation": [
+            82.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.72
+        },
+        "core": {
+          "scale": [
+            "1.0 + math.sin(q.life_time * 240) * 0.03",
+            "1.0 + math.sin(q.life_time * 240) * 0.03",
+            1.0
+          ]
+        }
+      }
+    },
+    "animation.spacecontrol.gun.hold_first_person": {
+      "loop": true,
+      "bones": {
+        "item": {
+          "position": [
+            2.0,
+            21.5,
+            -2.5
+          ],
+          "rotation": [
+            68.0,
+            12.0,
+            -48.0
+          ],
+          "scale": 0.78
+        },
+        "core": {
+          "scale": [
+            "1.0 + math.sin(q.life_time * 260) * 0.035",
+            "1.0 + math.sin(q.life_time * 260) * 0.035",
+            1.0
+          ]
+        }
+      }
+    },
+    "animation.spacecontrol.watch.hold_third_person": {
+      "loop": true,
+      "bones": {
+        "item": {
+          "position": [
+            0.0,
+            22.5,
+            -1.5
+          ],
+          "rotation": [
+            80.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.62
+        }
+      }
+    },
+    "animation.spacecontrol.watch.hold_first_person": {
+      "loop": true,
+      "bones": {
+        "item": {
+          "position": [
+            2.5,
+            22.0,
+            -1.5
+          ],
+          "rotation": [
+            55.0,
+            25.0,
+            -42.0
+          ],
+          "scale": 0.68
+        }
+      }
+    },
+    "animation.spacecontrol.watch_active.spin": {
+      "loop": true,
+      "bones": {
+        "hands": {
+          "rotation": [
+            0.0,
+            0.0,
+            "q.life_time * 360.0"
+          ]
+        },
+        "halo": {
+          "rotation": [
+            0.0,
+            0.0,
+            "-q.life_time * 180.0"
+          ],
+          "scale": [
+            "1.0 + math.sin(q.life_time * 320) * 0.08",
+            "1.0 + math.sin(q.life_time * 320) * 0.08",
+            1.0
+          ]
+        }
+      }
+    }
+  }
+}
