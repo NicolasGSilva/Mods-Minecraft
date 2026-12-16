@@ -14,8 +14,9 @@
         }
       },
       "minecraft:display_name": {
-        "value": "item.spacecontrol:the_world_active"
+        "value": "The World (Ativo)"
       },
+      "minecraft:allow_off_hand": true,
       "minecraft:max_stack_size": 1,
       "minecraft:rarity": "epic",
       "minecraft:glint": true

@@ -5,6 +5,11 @@
       "loop": true,
       "bones": {
         "portal_root": {
+          "rotation": [
+            0.0,
+            "query.property('spacecontrol:yaw')",
+            0.0
+          ],
           "scale": [
             "1.0 + math.sin(q.life_time * 200) * 0.035",
             "1.0 + math.cos(q.life_time * 200) * 0.035",

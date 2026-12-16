@@ -336,10 +336,22 @@ function serialExistsAnywhereLoaded(serial, dimId, lastLoc) {
     }
   }
 
-  // 2. Check nearby blocks (hoppers/chests) and entities (minecarts/mobs/other item drops) near lastLoc
+  // 2. Check all loaded minecraft:item entities across ALL 3 dimensions (catches cross-dimensional teleports!)
+  for (const dId of DIMENSION_IDS) {
+    try {
+      const d = world.getDimension(dId);
+      for (const itemEnt of d.getEntities({ type: "minecraft:item" })) {
+        const st = itemEnt.getComponent("minecraft:item")?.itemStack;
+        const info = readItemBinding(st);
+        if (info && info.bound && info.serial === serial) return true;
+      }
+    } catch {}
+  }
+
+  // 3. Check nearby blocks (hoppers/chests/vanilla portals) and entities (minecarts/mobs) near lastLoc
   try {
     const dim = world.getDimension(dimId);
-    const nearby = dim.getEntities({ location: lastLoc, maxDistance: 5 });
+    const nearby = dim.getEntities({ location: lastLoc, maxDistance: 6 });
     for (const ent of nearby) {
       if (ent.typeId === "minecraft:item") {
         const st = ent.getComponent("minecraft:item")?.itemStack;
@@ -359,15 +371,21 @@ function serialExistsAnywhereLoaded(serial, dimId, lastLoc) {
       }
     }
 
-    // Check blocks within 1 block around & below lastLoc (e.g. hopper sucking item in!)
     const bx = Math.floor(lastLoc.x);
     const by = Math.floor(lastLoc.y);
     const bz = Math.floor(lastLoc.z);
-    for (let dy = -1; dy <= 1; dy++) {
-      for (let dx = -1; dx <= 1; dx++) {
-        for (let dz = -1; dz <= 1; dz++) {
+    for (let dy = -2; dy <= 2; dy++) {
+      for (let dx = -2; dx <= 2; dx++) {
+        for (let dz = -2; dz <= 2; dz++) {
           const blk = dim.getBlock({ x: bx + dx, y: by + dy, z: bz + dz });
           if (!blk) continue;
+          // If item disappeared inside/adjacent to a vanilla Nether/End portal, it traveled dimensions!
+          if (Math.abs(dx) <= 1 && Math.abs(dy) <= 1 && Math.abs(dz) <= 1) {
+            const bId = blk.typeId;
+            if (bId === "minecraft:portal" || bId === "minecraft:end_portal" || bId === "minecraft:end_gateway") {
+              return true;
+            }
+          }
           const bInv = blk.getComponent("minecraft:inventory")?.container;
           if (serialExistsInContainer(bInv, serial)) return true;
         }

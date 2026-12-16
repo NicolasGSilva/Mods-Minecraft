@@ -1,4 +1,4 @@
-// Space-Control v1.0.0 - The World (XP-Scaled Dimension Time Stop, Proportional Resistance, Accumulated Damage & Frozen Projectiles)
+// Space-Control v1.0.1 - The World (XP-Scaled Dimension Time Stop, Proportional Resistance, Accumulated Damage & Frozen Projectiles)
 import { world, system, EntityDamageCause } from "@minecraft/server";
 import {
   TW_PREFIX,
@@ -15,6 +15,15 @@ import {
   findOwnedTheWorldInPlayer,
   setPlayerTheWorldVisualState,
 } from "./registry.js";
+
+function isValidEnt(ent) {
+  if (!ent) return false;
+  try {
+    return typeof ent.isValid === "function" ? ent.isValid() : Boolean(ent.isValid);
+  } catch {
+    return false;
+  }
+}
 
 // Active time stops per dimensionId -> TimeStopState
 const activeTimeStops = new Map();
@@ -50,14 +59,24 @@ function playFade(player, r, g, b, fadeIn, hold, fadeOut) {
   } catch {}
 }
 
-function applyFreezeEffects(entity, includePlayerLocks) {
+function refreshAbsorptionBuffer(entity, durationTicks) {
   try {
-    entity.addEffect("slowness", 15, { amplifier: 255, showParticles: false });
-    entity.addEffect("weakness", 15, { amplifier: 255, showParticles: false });
-    // Absorption buffer prevents premature death while keeping exact raw damage in entityHurt
-    entity.addEffect("absorption", 20, { amplifier: 4, showParticles: false });
+    const dur = Math.max(25, Math.min(20000, Math.floor(durationTicks || 40)));
+    // Must removeEffect first in Bedrock so depleted yellow hearts actually refill!
+    entity.removeEffect("absorption");
+    entity.addEffect("absorption", dur, { amplifier: 9, showParticles: false });
+  } catch {}
+}
+
+function applyFreezeEffects(entity, includePlayerLocks, remainingTicks = 40, initAbsorption = false) {
+  try {
+    entity.addEffect("slowness", 20, { amplifier: 255, showParticles: false });
+    entity.addEffect("weakness", 20, { amplifier: 255, showParticles: false });
+    if (initAbsorption) {
+      refreshAbsorptionBuffer(entity, remainingTicks + 15);
+    }
     if (includePlayerLocks) {
-      entity.addEffect("mining_fatigue", 15, { amplifier: 255, showParticles: false });
+      entity.addEffect("mining_fatigue", 20, { amplifier: 255, showParticles: false });
     }
   } catch {}
 }
@@ -119,7 +138,7 @@ export function initTimeStopRecovery() {
  * Clean up fog / active watch visuals when a player spawns or rejoins.
  */
 export function handlePlayerSpawnTimeStopSync(player) {
-  if (!player || !player.isValid()) return;
+  if (!isValidEnt(player)) return;
   const state = activeTimeStops.get(player.dimension.id);
   if (!state) {
     removeTimeStopFog(player);
@@ -134,6 +153,37 @@ export function handlePlayerSpawnTimeStopSync(player) {
   }
 }
 
+/**
+ * End Time Stop cleanly if its activator disconnects from the world.
+ */
+export function handlePlayerLeaveTimeStop(playerId) {
+  for (const [dimId, state] of Array.from(activeTimeStops.entries())) {
+    if (state.activatorId === playerId) {
+      system.run(() => {
+        endTimeStop(dimId, true);
+      });
+    }
+  }
+}
+
+/**
+ * Cancel explosions during Time Stop and queue primed TNT/TNT minecarts to detonate when time resumes!
+ */
+export function handleTimeStopBeforeExplosion(ev) {
+  if (!ev || !ev.dimension) return;
+  const state = activeTimeStops.get(ev.dimension.id);
+  if (!state) return;
+
+  ev.cancel = true;
+  try {
+    const src = ev.source;
+    if (src && (src.typeId === "minecraft:tnt" || src.typeId === "minecraft:tnt_minecart")) {
+      const loc = { x: src.location.x, y: src.location.y, z: src.location.z };
+      state.queuedExplosions.push({ location: loc, radius: 4, causesFire: false, breaksBlocks: true });
+    }
+  } catch {}
+}
+
 export function isDimensionTimeStopped(dimensionId) {
   return activeTimeStops.has(dimensionId);
 }
@@ -142,7 +192,7 @@ export function isDimensionTimeStopped(dimensionId) {
  * Determine if `entity` is currently frozen by an active Time Stop.
  */
 export function isEntityFrozenByTimeStop(entity) {
-  if (!entity || !entity.isValid()) return false;
+  if (!isValidEnt(entity)) return false;
   const state = activeTimeStops.get(entity.dimension.id);
   if (!state) return false;
 
@@ -212,6 +262,10 @@ export function handleTheWorldUse(player, item) {
   // Case 1: Time Stop is ALREADY active in this dimension!
   if (existing) {
     if (existing.activatorId === player.id) {
+      // 15-tick (0.75s) debounce prevents Bedrock's held-button item-swap bounce from instantly canceling Time Stop!
+      if (system.currentTick - existing.startTick < 15) {
+        return;
+      }
       // Activator cancels early! (1 XP level was already paid on activation; 5s cooldown starts now)
       endTimeStop(dimId, true);
       return;
@@ -284,14 +338,16 @@ function startTimeStop(activator, durationSeconds, durationTicks) {
     durationSeconds,
     // playerId -> { playerId, resistEndTick, maxSeconds, active }
     resistors: new Map(),
-    // entityId -> { location, rotation, velocity, isLiving, isProjectile }
+    // entityId -> { location, rotation, velocity, isLiving, isProjectile, isStuckProjectile, isItem, initialHp }
     frozenEntities: new Map(),
-    // playerId -> { location, rotation }
+    // playerId -> { location, rotation, initialHp }
     frozenPlayers: new Map(),
-    // projectileEntityId -> { freezeAtTick, shooterDir }
+    // projectileEntityId -> { freezeAtTick }
     freshProjectiles: new Map(),
-    // targetEntityId -> { totalDamage, hits, attackerId, kbX, kbZ, lastCause }
+    // targetEntityId -> { totalDamage, hits, attackerId, kbX, kbZ, lastCause, initialHp }
     accumulatedDamage: new Map(),
+    // Canceled TNT / TNT minecart explosions to detonate when time resumes
+    queuedExplosions: [],
     // track which players currently have the fog pushed
     foggedPlayerIds: new Set(),
   };
@@ -313,7 +369,7 @@ function startTimeStop(activator, durationSeconds, durationTicks) {
 
   const dimName = getDimensionDisplayName(dimId);
   for (const p of world.getAllPlayers()) {
-    if (!p || !p.isValid() || p.dimension.id !== dimId) continue;
+    if (!isValidEnt(p) || p.dimension.id !== dimId) continue;
 
     pushTimeStopFog(p);
     state.foggedPlayerIds.add(p.id);
@@ -344,7 +400,7 @@ function startTimeStop(activator, durationSeconds, durationTicks) {
 function snapshotInitialDimensionEntities(dim, state) {
   try {
     for (const ent of dim.getEntities()) {
-      if (!ent || !ent.isValid()) continue;
+      if (!isValidEnt(ent)) continue;
       if (ent.typeId === "minecraft:player" || ent.typeId === PORTAL_ENTITY_ID) continue;
       captureFrozenEntity(ent, state);
     }
@@ -365,8 +421,13 @@ function captureFrozenEntity(ent, state) {
     rot = { x: r.x, y: r.y };
   } catch {}
 
-  const isLiving = Boolean(ent.getComponent("minecraft:health"));
+  const hpComp = ent.getComponent("minecraft:health");
+  const isLiving = Boolean(hpComp);
+  const initialHp = hpComp ? hpComp.currentValue : null;
   const isProjectile = PROJECTILE_TYPE_IDS.has(ent.typeId);
+  const isItem = ent.typeId === "minecraft:item";
+  const speed = Math.hypot(vel.x, vel.y, vel.z);
+  const isStuckProjectile = isProjectile && speed < 0.02;
 
   state.frozenEntities.set(ent.id, {
     location: { x: ent.location.x, y: ent.location.y, z: ent.location.z },
@@ -374,13 +435,19 @@ function captureFrozenEntity(ent, state) {
     velocity: vel,
     isLiving,
     isProjectile,
+    isStuckProjectile,
+    isItem,
+    initialHp,
   });
 
-  try {
-    ent.clearVelocity();
-  } catch {}
+  if (!isStuckProjectile) {
+    try {
+      ent.clearVelocity();
+    } catch {}
+  }
   if (isLiving) {
-    applyFreezeEffects(ent, false);
+    const remTicks = Math.max(20, state.endTick - system.currentTick);
+    applyFreezeEffects(ent, false, remTicks, true);
   }
 }
 
@@ -389,7 +456,7 @@ function captureFrozenEntity(ent, state) {
  * Projectiles fired during Time Stop fly for 3 ticks and then freeze mid-air!
  */
 export function handleTimeStopEntitySpawn(entity) {
-  if (!entity || !entity.isValid()) return;
+  if (!isValidEnt(entity)) return;
   const state = activeTimeStops.get(entity.dimension.id);
   if (!state) return;
   if (entity.typeId === PORTAL_ENTITY_ID || entity.typeId === "minecraft:player") return;
@@ -408,7 +475,7 @@ export function handleTimeStopEntitySpawn(entity) {
 export function handleTimeStopEntityHurt(ev) {
   if (isUnleashingDamage) return;
   const target = ev.hurtEntity;
-  if (!target || !target.isValid()) return;
+  if (!isValidEnt(target)) return;
   const state = activeTimeStops.get(target.dimension.id);
   if (!state) return;
 
@@ -417,6 +484,11 @@ export function handleTimeStopEntityHurt(ev) {
 
   const dmg = ev.damage || 0;
   if (dmg <= 0) return;
+
+  const snap =
+    target.typeId === "minecraft:player"
+      ? state.frozenPlayers.get(target.id)
+      : state.frozenEntities.get(target.id);
 
   const attacker = ev.damageSource?.damagingEntity;
   let rec = state.accumulatedDamage.get(target.id);
@@ -428,13 +500,14 @@ export function handleTimeStopEntityHurt(ev) {
       kbX: 0,
       kbZ: 0,
       lastCause: ev.damageSource?.cause || EntityDamageCause.entityAttack,
+      initialHp: snap?.initialHp ?? null,
     };
     state.accumulatedDamage.set(target.id, rec);
   }
 
   rec.totalDamage += dmg;
   rec.hits += 1;
-  if (attacker && attacker.isValid()) {
+  if (isValidEnt(attacker)) {
     rec.attackerId = attacker.id;
     const dx = target.location.x - attacker.location.x;
     const dz = target.location.z - attacker.location.z;
@@ -443,20 +516,21 @@ export function handleTimeStopEntityHurt(ev) {
     rec.kbZ += dz / len;
   }
 
-  // Restore any red HP lost and refresh absorption buffer so enemy stays frozen until Time Resumes
+  // Lock red HP at exact pre-freeze initialHp (NEVER over-heal wounded targets!)
+  // and cleanly refill yellow absorption hearts so heavy combos never kill mid-timestop.
   try {
     const hp = target.getComponent("minecraft:health");
-    if (hp && hp.currentValue > 0) {
-      hp.setCurrentValue(Math.min(hp.effectiveMax, hp.currentValue + dmg));
+    if (hp && hp.currentValue > 0 && snap && typeof snap.initialHp === "number") {
+      const targetHp = Math.min(hp.effectiveMax, snap.initialHp);
+      if (Math.abs(hp.currentValue - targetHp) > 0.01) {
+        hp.setCurrentValue(targetHp);
+      }
     }
-    target.addEffect("absorption", 25, { amplifier: 4, showParticles: false });
+    const remTicks = Math.max(25, state.endTick - system.currentTick + 15);
+    refreshAbsorptionBuffer(target, remTicks);
   } catch {}
 
   // Immediately re-lock frozen target's position (zero knockback until time resumes!)
-  const snap =
-    target.typeId === "minecraft:player"
-      ? state.frozenPlayers.get(target.id)
-      : state.frozenEntities.get(target.id);
   if (snap) {
     try {
       target.teleport(snap.location, { rotation: snap.rotation, keepVelocity: false });
@@ -474,7 +548,7 @@ export function handleTimeStopEntityHurt(ev) {
     target.dimension.playSound("random.orb", target.location, { pitch: 1.7, volume: 0.65 });
   } catch {}
 
-  if (attacker && attacker.typeId === "minecraft:player" && attacker.isValid()) {
+  if (isValidEnt(attacker) && attacker.typeId === "minecraft:player") {
     attacker.onScreenDisplay.setActionBar(
       `§6⚡ Dano Acumulado: §c${rec.totalDamage.toFixed(1)} HP §7(${rec.hits} ${rec.hits === 1 ? "golpe" : "golpes"})`
     );
@@ -510,9 +584,18 @@ export function tickTimeStops() {
     const isHalfSecond = (now - state.startTick) % 10 === 0;
 
     // 1. Handle all players in this dimension (and remove fog if someone left the dimension)
-    const playersInDim = new Set();
+    let activatorAlive = false;
     for (const p of world.getAllPlayers()) {
-      if (!p || !p.isValid()) continue;
+      if (!isValidEnt(p)) continue;
+
+      if (p.id === state.activatorId) {
+        try {
+          const hp = p.getComponent("minecraft:health");
+          activatorAlive = !hp || hp.currentValue > 0;
+        } catch {
+          activatorAlive = true;
+        }
+      }
 
       if (p.dimension.id !== dimId) {
         if (state.foggedPlayerIds.has(p.id)) {
@@ -524,8 +607,6 @@ export function tickTimeStops() {
         }
         continue;
       }
-
-      playersInDim.add(p.id);
 
       // Push fog to anyone who just arrived in the frozen dimension
       if (!state.foggedPlayerIds.has(p.id)) {
@@ -600,17 +681,27 @@ export function tickTimeStops() {
       } else {
         // FROZEN PLAYER!
         let snap = state.frozenPlayers.get(p.id);
+        let justFroze = false;
         if (!snap) {
+          let initHp = null;
+          try {
+            const hp = p.getComponent("minecraft:health");
+            if (hp) initHp = hp.currentValue;
+          } catch {}
           snap = {
             location: { x: p.location.x, y: p.location.y, z: p.location.z },
             rotation: p.getRotation(),
+            initialHp: initHp,
           };
           state.frozenPlayers.set(p.id, snap);
+          justFroze = true;
         }
         try {
           p.teleport(snap.location, { rotation: snap.rotation, keepVelocity: false });
         } catch {}
-        applyFreezeEffects(p, true);
+        if (justFroze || now % 5 === 0) {
+          applyFreezeEffects(p, true, remainingTicks, justFroze);
+        }
         if (now % 5 === 0) {
           p.onScreenDisplay.setActionBar(
             `§c❄ TEMPO PARADO §8| §7Imobilizado por §e${state.activatorName}`
@@ -619,13 +710,18 @@ export function tickTimeStops() {
       }
     }
 
+    if (!activatorAlive) {
+      expiredDims.push(dimId);
+      continue;
+    }
+
     // 2. Promote fresh projectiles once their 3-tick launch window elapses
     for (const [projId, info] of state.freshProjectiles) {
       if (now < info.freezeAtTick) continue;
       state.freshProjectiles.delete(projId);
       try {
         const proj = world.getEntity(projId);
-        if (proj && proj.isValid() && proj.dimension.id === dimId) {
+        if (isValidEnt(proj) && proj.dimension.id === dimId) {
           captureFrozenEntity(proj, state);
           dim.spawnParticle("spacecontrol:timestop_aura", proj.location);
         }
@@ -639,7 +735,7 @@ export function tickTimeStops() {
     } catch {}
 
     for (const ent of entities) {
-      if (!ent || !ent.isValid()) continue;
+      if (!isValidEnt(ent)) continue;
       if (ent.typeId === "minecraft:player" || ent.typeId === PORTAL_ENTITY_ID) continue;
       if (state.freshProjectiles.has(ent.id)) continue;
 
@@ -650,16 +746,31 @@ export function tickTimeStops() {
       const snap = state.frozenEntities.get(ent.id);
       if (!snap) continue;
 
-      try {
-        ent.teleport(snap.location, { rotation: snap.rotation, keepVelocity: false });
-        ent.clearVelocity();
-      } catch {}
-
-      if (snap.isLiving && now % 5 === 0) {
-        applyFreezeEffects(ent, false);
+      // Skip per-tick teleport on already-stuck arrows/tridents (avoids 20Hz ground-hit sound spam!)
+      if (!snap.isStuckProjectile) {
+        let shouldTeleport = true;
+        if (snap.isItem) {
+          const loc = ent.location;
+          const drift = Math.hypot(
+            loc.x - snap.location.x,
+            loc.y - snap.location.y,
+            loc.z - snap.location.z
+          );
+          shouldTeleport = drift > 0.01;
+        }
+        if (shouldTeleport) {
+          try {
+            ent.teleport(snap.location, { rotation: snap.rotation, keepVelocity: false });
+            ent.clearVelocity();
+          } catch {}
+        }
       }
 
-      if (snap.isProjectile && isHalfSecond) {
+      if (snap.isLiving && now % 5 === 0) {
+        applyFreezeEffects(ent, false, remainingTicks, false);
+      }
+
+      if (snap.isProjectile && !snap.isStuckProjectile && isHalfSecond) {
         try {
           dim.spawnParticle("spacecontrol:timestop_aura", snap.location);
         } catch {}
@@ -684,7 +795,7 @@ function endTimeStop(dimId, canceledEarly) {
 
   // 1. Restore players (fog, active watches, freeze effects, sounds, resume fade)
   for (const p of world.getAllPlayers()) {
-    if (!p || !p.isValid()) continue;
+    if (!isValidEnt(p)) continue;
 
     if (state.foggedPlayerIds.has(p.id) || p.dimension.id === dimId) {
       removeTimeStopFog(p);
@@ -715,11 +826,13 @@ function endTimeStop(dimId, canceledEarly) {
   for (const [entId, snap] of state.frozenEntities) {
     try {
       const ent = world.getEntity(entId);
-      if (!ent || !ent.isValid()) continue;
+      if (!isValidEnt(ent)) continue;
 
       if (snap.isLiving) {
         clearFreezeEffects(ent);
       }
+
+      if (snap.isStuckProjectile) continue;
 
       const vx = snap.velocity?.x || 0;
       const vy = snap.velocity?.y || 0;
@@ -733,7 +846,25 @@ function endTimeStop(dimId, canceledEarly) {
     } catch {}
   }
 
-  // 3. UNLEASH ALL ACCUMULATED DAMAGE & KNOCKBACK 1 tick after clearing absorption!
+  // 3. Detonate any primed TNT explosions that were paused during Time Stop!
+  if (state.queuedExplosions && state.queuedExplosions.length > 0) {
+    const queued = state.queuedExplosions.slice();
+    system.runTimeout(() => {
+      try {
+        const dim = world.getDimension(dimId);
+        for (const exp of queued) {
+          try {
+            dim.createExplosion(exp.location, exp.radius, {
+              causesFire: exp.causesFire,
+              breaksBlocks: exp.breaksBlocks,
+            });
+          } catch {}
+        }
+      } catch {}
+    }, 1);
+  }
+
+  // 4. UNLEASH ALL ACCUMULATED DAMAGE & KNOCKBACK 1 tick after clearing absorption!
   const dmgEntries = Array.from(state.accumulatedDamage.entries());
   if (dmgEntries.length > 0) {
     system.runTimeout(() => {
@@ -742,15 +873,25 @@ function endTimeStop(dimId, canceledEarly) {
         for (const [targetId, rec] of dmgEntries) {
           try {
             const target = world.getEntity(targetId);
-            if (!target || !target.isValid()) continue;
+            if (!isValidEnt(target)) continue;
 
             clearFreezeEffects(target);
+
+            // Clamp red HP to at most pre-freeze initialHp before unleashing damage
+            if (typeof rec.initialHp === "number") {
+              try {
+                const hp = target.getComponent("minecraft:health");
+                if (hp && hp.currentValue > rec.initialHp) {
+                  hp.setCurrentValue(rec.initialHp);
+                }
+              } catch {}
+            }
 
             let attacker = null;
             if (rec.attackerId) {
               try {
                 const a = world.getEntity(rec.attackerId);
-                if (a && a.isValid()) attacker = a;
+                if (isValidEnt(a)) attacker = a;
               } catch {}
             }
 
@@ -792,7 +933,7 @@ function endTimeStop(dimId, canceledEarly) {
  */
 export function tickStrayActiveWatchCleanup() {
   for (const p of world.getAllPlayers()) {
-    if (!p || !p.isValid()) continue;
+    if (!isValidEnt(p)) continue;
     const state = activeTimeStops.get(p.dimension.id);
     if (!state) {
       setPlayerTheWorldVisualState(p, false);

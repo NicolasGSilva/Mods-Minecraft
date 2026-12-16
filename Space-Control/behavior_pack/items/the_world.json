@@ -14,8 +14,9 @@
         }
       },
       "minecraft:display_name": {
-        "value": "item.spacecontrol:the_world"
+        "value": "The World"
       },
+      "minecraft:allow_off_hand": true,
       "minecraft:max_stack_size": 1,
       "minecraft:rarity": "epic"
     }

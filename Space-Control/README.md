@@ -1,4 +1,4 @@
-# Space-Control — Add-On para Minecraft Bedrock (v1.0.0)
+# Space-Control — Add-On para Minecraft Bedrock (v1.0.1)
 
 Add-On de domínio espacial e temporal para **Minecraft Bedrock Edition 1.21+** usando Script API estável (`@minecraft/server 1.14.0` e `@minecraft/server-ui 1.3.0`), **sem necessidade de ativar Beta APIs**.
 
@@ -9,7 +9,7 @@ Add-On de domínio espacial e temporal para **Minecraft Bedrock Edition 1.21+** 
 ## Como Instalar
 1. Baixe o arquivo [`SpaceControl.mcaddon`](./SpaceControl.mcaddon).
 2. Abra o arquivo diretamente com o Minecraft Bedrock (clique duplo no Windows ou "Abrir com Minecraft" no Android/iOS).
-3. Ao criar ou editar seu mundo, ative **Space-Control v1.0.0** em **Pacotes de Comportamento** e **Pacotes de Recursos**.
+3. Ao criar ou editar seu mundo, ative **Space-Control v1.0.1** em **Pacotes de Comportamento** e **Pacotes de Recursos**.
 
 ---
 

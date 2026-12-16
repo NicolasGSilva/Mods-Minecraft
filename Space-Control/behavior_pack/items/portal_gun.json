@@ -14,8 +14,9 @@
         }
       },
       "minecraft:display_name": {
-        "value": "item.spacecontrol:portal_gun"
+        "value": "Portal Gun"
       },
+      "minecraft:hand_equipped": true,
       "minecraft:max_stack_size": 1,
       "minecraft:rarity": "rare"
     }

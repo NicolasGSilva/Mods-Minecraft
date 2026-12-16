@@ -1,6 +1,6 @@
-// Space-Control v1.0.0 - Portal Guns, 50-Block Raycast, Persistent Bidirectional Portals
+// Space-Control v1.0.1 - Portal Guns, 50-Block Raycast, Persistent Bidirectional Portals
 import { world, system, Direction } from "@minecraft/server";
-import { ActionFormData } from "@minecraft/server-ui";
+import { ActionFormData, FormCancelationReason } from "@minecraft/server-ui";
 import {
   ADDON_PREFIX,
   PORTAL_ENTITY_ID,
@@ -14,7 +14,16 @@ import { getPortalsStore, savePortalsStore } from "./storage.js";
 import { validateItemOwnership } from "./registry.js";
 import { isEntityFrozenByTimeStop } from "./the_world.js";
 
-// Anti-ping-pong teleport cooldown per entityId -> tick until allowed again
+function isValidEnt(ent) {
+  if (!ent) return false;
+  try {
+    return typeof ent.isValid === "function" ? ent.isValid() : Boolean(ent.isValid);
+  } catch {
+    return false;
+  }
+}
+
+// Anti-ping-pong teleport cooldown per entityId -> { untilTick, holdPortalUid, holdCenter, holdDimId }
 const entityPortalCooldown = new Map();
 
 // Guard against double-opening menu for the same player
@@ -114,7 +123,8 @@ function computePortalPlacement(player, gunCfg) {
         orientation: "horizontal",
         pos: { x: cx, y: py, z: cz },
         center: { x: cx, y: b.y - 0.65, z: cz },
-        exitPos: { x: cx, y: b.y - 2.05, z: cz },
+        // -1.92 avoids clipping player feet into floor in 2-block-tall rooms
+        exitPos: { x: cx, y: b.y - 1.92, z: cz },
         normal: { x: 0, y: -1, z: 0 },
         yaw: 0,
         exitYaw: player.getRotation().y,
@@ -144,16 +154,29 @@ function computePortalPlacement(player, gunCfg) {
       px = b.x + 1.08;
     }
 
-    // Snap vertical bottom Y nicely so a 2-block-tall wall portal rests cleanly above floor if present
+    // Snap vertical bottom Y nicely so a 2-block-tall wall portal rests cleanly on floor
     let baseY = b.y;
+    const frontX = b.x + nx;
+    const frontZ = b.z + nz;
     try {
-      const belowFront = dim.getBlock({ x: Math.floor(px + nx * 0.5), y: b.y - 1, z: Math.floor(pz + nz * 0.5) });
-      const atFront = dim.getBlock({ x: Math.floor(px + nx * 0.5), y: b.y, z: Math.floor(pz + nz * 0.5) });
-      const aboveFront = dim.getBlock({ x: Math.floor(px + nx * 0.5), y: b.y + 1, z: Math.floor(pz + nz * 0.5) });
+      const belowFront = dim.getBlock({ x: frontX, y: b.y - 1, z: frontZ });
+      const twoBelowFront = dim.getBlock({ x: frontX, y: b.y - 2, z: frontZ });
+      const aboveFront = dim.getBlock({ x: frontX, y: b.y + 1, z: frontZ });
       if (aboveFront && !aboveFront.isAir && belowFront && belowFront.isAir) {
         baseY = b.y - 1;
-      } else if (atFront && !atFront.isAir) {
-        baseY = b.y;
+      } else if (belowFront && belowFront.isAir && twoBelowFront && !twoBelowFront.isAir) {
+        // Aiming at eye-height on a ground-level wall outdoors -> rest portal flush on floor
+        baseY = b.y - 1;
+      }
+    } catch {}
+
+    // Dynamic safe exit distance: avoid suffocating inside opposite wall in 1-block-wide hallways!
+    let exitOffset = 0.82;
+    try {
+      const secondBlock = dim.getBlock({ x: b.x + nx * 2, y: baseY, z: b.z + nz * 2 });
+      const secondHead = dim.getBlock({ x: b.x + nx * 2, y: baseY + 1, z: b.z + nz * 2 });
+      if ((secondBlock && !secondBlock.isAir) || (secondHead && !secondHead.isAir)) {
+        exitOffset = 0.52;
       }
     } catch {}
 
@@ -163,7 +186,7 @@ function computePortalPlacement(player, gunCfg) {
       orientation: "vertical",
       pos: { x: px, y: baseY + 0.02, z: pz },
       center: { x: px + nx * 0.35, y: baseY + 1.0, z: pz + nz * 0.35 },
-      exitPos: { x: px + nx * 1.15, y: baseY + 0.08, z: pz + nz * 1.15 },
+      exitPos: { x: px + nx * exitOffset, y: baseY + 0.06, z: pz + nz * exitOffset },
       normal: { x: nx, y: 0, z: nz },
       yaw,
       exitYaw: yaw,
@@ -190,7 +213,7 @@ function computePortalPlacement(player, gunCfg) {
     orientation: "vertical",
     pos: { x: tx, y: ty - 1.0, z: tz },
     center: { x: tx, y: ty, z: tz },
-    exitPos: { x: tx + nx * 1.15, y: ty - 0.9, z: tz + nz * 1.15 },
+    exitPos: { x: tx + nx * 0.95, y: ty - 0.9, z: tz + nz * 0.95 },
     normal: { x: nx, y: 0, z: nz },
     yaw,
     exitYaw: yaw,
@@ -199,6 +222,13 @@ function computePortalPlacement(player, gunCfg) {
     beamStart: head,
     beamEnd: { x: tx, y: ty, z: tz },
   };
+}
+
+function normalizeYaw180(yaw) {
+  let y = Number(yaw) || 0;
+  while (y > 180) y -= 360;
+  while (y < -180) y += 360;
+  return Math.max(-180, Math.min(180, y));
 }
 
 function spawnBeamParticles(dim, start, end, color) {
@@ -227,7 +257,7 @@ function removePortalEntity(record) {
   try {
     if (record.entityId) {
       const ent = world.getEntity(record.entityId);
-      if (ent && ent.isValid()) {
+      if (isValidEnt(ent)) {
         ent.remove();
         return;
       }
@@ -246,13 +276,22 @@ function removePortalEntity(record) {
   } catch {}
 }
 
+function syncPortalEntityYaw(ent, record) {
+  try {
+    ent.setRotation({ x: 0, y: 0 });
+  } catch {}
+  try {
+    ent.setProperty("spacecontrol:yaw", normalizeYaw180(record.yaw));
+  } catch {}
+}
+
 function spawnPortalVisualEntity(record) {
   try {
     const dim = world.getDimension(record.dimensionId);
     const ent = dim.spawnEntity(PORTAL_ENTITY_ID, record.pos);
     ent.triggerEvent(record.colorEvent);
     ent.triggerEvent(record.orientation === "horizontal" ? "spacecontrol:set_horizontal" : "spacecontrol:set_vertical");
-    ent.setRotation({ x: 0, y: record.yaw });
+    syncPortalEntityYaw(ent, record);
     ent.addTag(`sc_p_${record.uid}`);
     record.entityId = ent.id;
     try {
@@ -272,6 +311,23 @@ function formatPortalSummary(rec) {
   const dimName = getDimensionDisplayName(rec.dimensionId);
   const airTag = rec.isMidAir ? " §7(Ar)" : "";
   return `§f${x}, ${y}, ${z} §7(${dimName})${airTag}`;
+}
+
+function showFormWithBusyRetry(form, player, retriesLeft = 3) {
+  return form.show(player).then((res) => {
+    if (res.canceled && res.cancelationReason === FormCancelationReason.UserBusy && retriesLeft > 0) {
+      return new Promise((resolve) => {
+        system.runTimeout(() => {
+          if (!isValidEnt(player)) {
+            resolve({ canceled: true });
+            return;
+          }
+          showFormWithBusyRetry(form, player, retriesLeft - 1).then(resolve).catch(() => resolve({ canceled: true }));
+        }, 3);
+      });
+    }
+    return res;
+  });
 }
 
 /**
@@ -316,23 +372,22 @@ export function handlePortalGunUse(player, item, gunKey) {
   const pair = getOrCreatePair(player.id, player.name, gunKey);
 
   const form = new ActionFormData()
-    .title(`${gunCfg.displayName}`)
+    .title(`${gunCfg.uiTitle || gunCfg.plainName}`)
     .body(
       `§7Mira atual: §f${placement.surfaceLabel}\n` +
         `${gunCfg.entry.label}§7: ${formatPortalSummary(pair.entry)}\n` +
         `${gunCfg.exit.label}§7: ${formatPortalSummary(pair.exit)}\n\n` +
         `§7Escolha qual portal deseja abrir no ponto mirado:`
     )
-    .button(`§l${gunCfg.entry.label}\n§r§7Abrir no ponto mirado`)
-    .button(`§l${gunCfg.exit.label}\n§r§7Abrir no ponto mirado`)
-    .button("§cFechar Portais\n§7Remover ambos desta arma");
+    .button(`${gunCfg.entry.buttonLabel || gunCfg.entry.label}\n§r§8Abrir no ponto mirado`)
+    .button(`${gunCfg.exit.buttonLabel || gunCfg.exit.label}\n§r§8Abrir no ponto mirado`)
+    .button("§4§lFechar Portais\n§r§8Remover ambos desta arma");
 
-  form
-    .show(player)
+  showFormWithBusyRetry(form, player, 3)
     .then((res) => {
       openMenuPlayers.delete(player.id);
       if (res.canceled || res.selection === undefined) return;
-      if (!player.isValid()) return;
+      if (!isValidEnt(player)) return;
       if (isEntityFrozenByTimeStop(player)) return;
 
       const currentPair = getOrCreatePair(player.id, player.name, gunKey);
@@ -424,10 +479,30 @@ function closeGunPortals(player, gunCfg, pair) {
 // PORTAL TELEPORTATION & PERSISTENT VISUAL GUARDIAN
 // ==============================================================================
 
+function isEntityBlockedByCooldown(entity, srcPortal, now) {
+  const cd = entityPortalCooldown.get(entity.id);
+  if (!cd) return false;
+  if (now < cd.untilTick) return true;
+
+  // Hold-until-leave: if entity is still standing on the destination portal it just arrived at,
+  // do NOT bounce it back until it actually steps away from that portal!
+  if (cd.holdPortalUid === srcPortal.uid && entity.dimension.id === cd.holdDimId) {
+    const loc = entity.location;
+    const dx = loc.x - cd.holdCenter.x;
+    const dy = loc.y + (entity.typeId === "minecraft:player" ? 0.9 : 0.3) - cd.holdCenter.y;
+    const dz = loc.z - cd.holdCenter.z;
+    if (Math.hypot(dx, dy, dz) < 1.35) {
+      return true;
+    }
+    // Entity has stepped away from the destination portal -> release hold!
+    entityPortalCooldown.delete(entity.id);
+  }
+  return false;
+}
+
 function teleportThroughPortal(entity, sourcePortal, destPortal) {
   const now = system.currentTick;
-  const cdUntil = entityPortalCooldown.get(entity.id) || 0;
-  if (now < cdUntil) return;
+  if (isEntityBlockedByCooldown(entity, sourcePortal, now)) return;
 
   // Frozen entities cannot traverse portals while Time Stop holds them (immune players CAN!)
   if (isEntityFrozenByTimeStop(entity)) return;
@@ -443,8 +518,13 @@ function teleportThroughPortal(entity, sourcePortal, destPortal) {
   const isProjectile = PROJECTILE_TYPE_IDS.has(entity.typeId);
   const isItem = entity.typeId === "minecraft:item";
 
-  // Set cooldown BEFORE teleporting so double-triggers never occur
-  entityPortalCooldown.set(entity.id, now + 26);
+  // Set hold-until-leave cooldown BEFORE teleporting so double-triggers & floor ping-pong never occur
+  entityPortalCooldown.set(entity.id, {
+    untilTick: now + 12,
+    holdPortalUid: destPortal.uid,
+    holdCenter: destPortal.center,
+    holdDimId: destPortal.dimensionId,
+  });
 
   try {
     const srcDim = entity.dimension;
@@ -463,8 +543,14 @@ function teleportThroughPortal(entity, sourcePortal, destPortal) {
       }
     }
 
+    // For ceiling portals, small entities (items/projectiles) emerge right under the ceiling instead of player-feet height
+    const targetPos =
+      !isPlayer && destPortal.normal && destPortal.normal.y === -1
+        ? { x: destPortal.exitPos.x, y: destPortal.pos.y - 0.72, z: destPortal.exitPos.z }
+        : destPortal.exitPos;
+
     // Smooth teleport (for non-players, safely fails if destination chunk is unloaded)
-    entity.teleport(destPortal.exitPos, {
+    entity.teleport(targetPos, {
       dimension: destDim,
       rotation: rot,
       keepVelocity: false,
@@ -500,6 +586,13 @@ function teleportThroughPortal(entity, sourcePortal, destPortal) {
       destDim.spawnParticle(`spacecontrol:portal_spark_${destPortal.color}`, destPortal.center);
       destDim.playSound("mob.endermen.portal", destPortal.center, { pitch: 1.35, volume: 0.85 });
     } catch {}
+
+    // If a player teleported into a freshly loaded chunk, ensure destination visual appears right away
+    if (isPlayer) {
+      system.runTimeout(() => {
+        tickPortalVisualGuardian();
+      }, 10);
+    }
   } catch {
     // Destination chunk unloaded for non-player entity — clear cooldown so it can try again if loaded later
     entityPortalCooldown.delete(entity.id);
@@ -514,7 +607,8 @@ function checkPortalCrossing(srcPortal, destPortal) {
     return;
   }
 
-  const radius = srcPortal.orientation === "horizontal" ? 1.15 : 1.18;
+  const isVertical = srcPortal.orientation === "vertical";
+  const radius = isVertical ? (srcPortal.isMidAir ? 1.15 : 0.92) : 1.12;
   let entities;
   try {
     entities = dim.getEntities({
@@ -527,11 +621,21 @@ function checkPortalCrossing(srcPortal, destPortal) {
   }
 
   for (const ent of entities) {
-    if (!ent || !ent.isValid()) continue;
+    if (!isValidEnt(ent)) continue;
+    const loc = ent.location;
+
     // Vertical check so entities walking directly above/below a wall portal don't prematurely trigger
-    const dy = Math.abs((ent.location.y + (ent.typeId === "minecraft:player" ? 0.9 : 0.3)) - srcPortal.center.y);
-    if (srcPortal.orientation === "vertical" && dy > 1.35) continue;
-    if (srcPortal.orientation === "horizontal" && dy > 1.15) continue;
+    const dy = Math.abs(loc.y + (ent.typeId === "minecraft:player" ? 0.9 : 0.3) - srcPortal.center.y);
+    if (isVertical && dy > 1.3) continue;
+    if (!isVertical && dy > 1.12) continue;
+
+    // Prevent entities behind a 1-block-thick wall from triggering the wall portal on the other side
+    if (isVertical && !srcPortal.isMidAir && srcPortal.normal) {
+      const sideDot =
+        (loc.x - srcPortal.pos.x) * srcPortal.normal.x +
+        (loc.z - srcPortal.pos.z) * srcPortal.normal.z;
+      if (sideDot < -0.05) continue;
+    }
 
     teleportThroughPortal(ent, srcPortal, destPortal);
   }
@@ -561,10 +665,28 @@ export function tickPortals() {
     }
   }
 
-  // Cleanup expired cooldown entries periodically
+  // Cleanup stale cooldown entries periodically (entities that despawned or walked far away)
   if (tick % 200 === 0) {
-    for (const [eid, until] of entityPortalCooldown) {
-      if (tick >= until) entityPortalCooldown.delete(eid);
+    for (const [eid, cd] of entityPortalCooldown) {
+      if (tick < cd.untilTick) continue;
+      let ent = null;
+      try {
+        ent = world.getEntity(eid);
+      } catch {}
+      if (!isValidEnt(ent)) {
+        entityPortalCooldown.delete(eid);
+        continue;
+      }
+      if (ent.dimension.id !== cd.holdDimId) {
+        entityPortalCooldown.delete(eid);
+        continue;
+      }
+      const dx = ent.location.x - cd.holdCenter.x;
+      const dy = ent.location.y - cd.holdCenter.y;
+      const dz = ent.location.z - cd.holdCenter.z;
+      if (Math.hypot(dx, dy, dz) >= 1.5) {
+        entityPortalCooldown.delete(eid);
+      }
     }
   }
 }
@@ -620,7 +742,8 @@ export function tickPortalVisualGuardian() {
   let dirty = false;
   for (const rec of activeRecords) {
     const existing = foundByUid.get(rec.uid);
-    if (existing && existing.isValid()) {
+    if (isValidEnt(existing)) {
+      syncPortalEntityYaw(existing, rec);
       if (rec.entityId !== existing.id) {
         rec.entityId = existing.id;
         dirty = true;

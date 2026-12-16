@@ -4,15 +4,15 @@
     "name": "pack.name",
     "description": "pack.description",
     "uuid": "c4a81f10-9e32-4b7d-a511-200000000001",
-    "version": [1, 0, 0],
+    "version": [1, 0, 1],
     "min_engine_version": [1, 21, 10]
   },
   "modules": [
     {
-      "description": "Space-Control v1.0.0 - Modelos 3D, Portais, Partículas, Fog e Texturas",
+      "description": "Space-Control v1.0.1 - Modelos 3D, Portais, Partículas, Fog e Texturas",
       "type": "resources",
       "uuid": "c4a81f10-9e32-4b7d-a511-200000000002",
-      "version": [1, 0, 0]
+      "version": [1, 0, 1]
     }
   ]
 }

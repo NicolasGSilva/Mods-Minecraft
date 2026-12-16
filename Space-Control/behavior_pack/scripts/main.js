@@ -1,4 +1,4 @@
-// Space-Control v1.0.0 - Main Entry Point (Stable Script API @minecraft/server 1.14.0 + @minecraft/server-ui 1.3.0)
+// Space-Control v1.0.1 - Main Entry Point (Stable Script API @minecraft/server 1.14.0 + @minecraft/server-ui 1.3.0)
 import { world, system } from "@minecraft/server";
 import { getUniqueKeyFromTypeId, isPortalGunKey } from "./config.js";
 import {
@@ -15,7 +15,8 @@ import {
 import {
   initTimeStopRecovery,
   handlePlayerSpawnTimeStopSync,
-  isDimensionTimeStopped,
+  handlePlayerLeaveTimeStop,
+  handleTimeStopBeforeExplosion,
   isEntityFrozenByTimeStop,
   handleTheWorldUse,
   handleTimeStopEntitySpawn,
@@ -23,6 +24,23 @@ import {
   tickTimeStops,
   tickStrayActiveWatchCleanup,
 } from "./the_world.js";
+
+function safeSubscribe(signal, handler) {
+  if (signal && typeof signal.subscribe === "function") {
+    try {
+      signal.subscribe(handler);
+    } catch {}
+  }
+}
+
+function isValidEnt(ent) {
+  if (!ent) return false;
+  try {
+    return typeof ent.isValid === "function" ? ent.isValid() : Boolean(ent.isValid);
+  } catch {
+    return false;
+  }
+}
 
 // ==============================================================================
 // STARTUP RECOVERY
@@ -33,60 +51,65 @@ system.run(() => {
 
 // ==============================================================================
 // BEFORE EVENTS - Cancel actions of players frozen by The World
+// Note: In @minecraft/server 1.14.0, itemUseOn + playerInteractWithBlock already
+// cancel block placement; playerPlaceBlock does not exist in 1.14.0 (2.0+ only).
 // ==============================================================================
-world.beforeEvents.playerBreakBlock.subscribe((ev) => {
+safeSubscribe(world.beforeEvents.playerBreakBlock, (ev) => {
   if (isEntityFrozenByTimeStop(ev.player)) {
     ev.cancel = true;
   }
 });
 
-world.beforeEvents.playerPlaceBlock.subscribe((ev) => {
+safeSubscribe(world.beforeEvents.playerPlaceBlock, (ev) => {
   if (isEntityFrozenByTimeStop(ev.player)) {
     ev.cancel = true;
   }
 });
 
-world.beforeEvents.playerInteractWithBlock.subscribe((ev) => {
+safeSubscribe(world.beforeEvents.playerInteractWithBlock, (ev) => {
   if (isEntityFrozenByTimeStop(ev.player)) {
     ev.cancel = true;
   }
 });
 
-world.beforeEvents.playerInteractWithEntity.subscribe((ev) => {
+safeSubscribe(world.beforeEvents.playerInteractWithEntity, (ev) => {
   if (isEntityFrozenByTimeStop(ev.player)) {
     ev.cancel = true;
   }
 });
 
-world.beforeEvents.itemUse.subscribe((ev) => {
+safeSubscribe(world.beforeEvents.itemUse, (ev) => {
   if (isEntityFrozenByTimeStop(ev.source)) {
     ev.cancel = true;
   }
 });
 
-world.beforeEvents.itemUseOn.subscribe((ev) => {
+safeSubscribe(world.beforeEvents.itemUseOn, (ev) => {
   if (isEntityFrozenByTimeStop(ev.source)) {
     ev.cancel = true;
   }
 });
 
-world.beforeEvents.explosion.subscribe((ev) => {
-  if (ev.dimension && isDimensionTimeStopped(ev.dimension.id)) {
-    ev.cancel = true;
-  }
+safeSubscribe(world.beforeEvents.explosion, (ev) => {
+  handleTimeStopBeforeExplosion(ev);
 });
 
 // Track dropped bound items right before removal (destruction vs pickup check)
-if (world.beforeEvents.entityRemove) {
-  world.beforeEvents.entityRemove.subscribe((ev) => {
-    handleTrackedEntityBeforeRemove(ev.removedEntity);
-  });
-}
+safeSubscribe(world.beforeEvents.entityRemove, (ev) => {
+  handleTrackedEntityBeforeRemove(ev.removedEntity);
+});
+
+// Clean up active Time Stop if the activator leaves the world
+safeSubscribe(world.beforeEvents.playerLeave, (ev) => {
+  if (ev.player) {
+    handlePlayerLeaveTimeStop(ev.player.id);
+  }
+});
 
 // ==============================================================================
 // AFTER EVENTS - Item Use, Entity Spawn, Damage Accumulation, Player Spawn
 // ==============================================================================
-world.afterEvents.itemUse.subscribe((ev) => {
+safeSubscribe(world.afterEvents.itemUse, (ev) => {
   const player = ev.source;
   const item = ev.itemStack;
   if (!player || !item || player.typeId !== "minecraft:player") return;
@@ -101,7 +124,7 @@ world.afterEvents.itemUse.subscribe((ev) => {
   }
 });
 
-world.afterEvents.entitySpawn.subscribe((ev) => {
+safeSubscribe(world.afterEvents.entitySpawn, (ev) => {
   const ent = ev.entity;
   if (!ent) return;
   if (ent.typeId === "minecraft:item") {
@@ -110,15 +133,16 @@ world.afterEvents.entitySpawn.subscribe((ev) => {
   handleTimeStopEntitySpawn(ent);
 });
 
-world.afterEvents.entityHurt.subscribe((ev) => {
+safeSubscribe(world.afterEvents.entityHurt, (ev) => {
   handleTimeStopEntityHurt(ev);
 });
 
-world.afterEvents.playerSpawn.subscribe((ev) => {
+safeSubscribe(world.afterEvents.playerSpawn, (ev) => {
   if (ev.player) {
+    const p = ev.player;
     system.runTimeout(() => {
-      if (ev.player && ev.player.isValid()) {
-        handlePlayerSpawnTimeStopSync(ev.player);
+      if (isValidEnt(p)) {
+        handlePlayerSpawnTimeStopSync(p);
       }
     }, 5);
   }
